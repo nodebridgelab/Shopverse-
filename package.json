@@ -1,0 +1,11 @@
+{
+  "name": "vastrylo-storefront",
+  "version": "2.1.1",
+  "description": "Vastrylo Hardened Production E-Commerce & Partial-COD Platform",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

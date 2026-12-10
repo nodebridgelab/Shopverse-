@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vastrylo — Har Style, Har Pal | Men, Women &amp; Kids Fashion Online India</title>
+  <meta name="description" content="Vastrylo: fashion for Men, Women and Kids — everyday casual, western and Indian ethnic wear in quality fabrics at honest prices, with Cash on Delivery across India." />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="hwJgtTp_r04J9GOO31GTl6ww0VoeRUPXAsMYPRKQi4U" />
+  <link rel="canonical" href="https://www.vastrylo.in/" />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6945033128663143" crossorigin="anonymous"></script>
+  <meta name="theme-color" content="#0f5a45" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vastrylo" />
+  <meta property="og:title" content="Vastrylo — Har Style, Har Pal" />
+  <meta property="og:description" content="Fashion for Men, Women and Kids across India. Quality fabrics, comfortable fits and honest prices." />
+  <meta property="og:url" content="https://www.vastrylo.in/" />
+  <meta property="og:image" content="https://www.vastrylo.in/logo.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Vastrylo","url":"https://www.vastrylo.in/","logo":"https://www.vastrylo.in/logo.png","email":"support@vastrylo.in"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+
+    :root {
+      --bg: #F7F4EC;
+      --surface: #FFFDF8;
+      --surface-2: #EFEBE0;
+      --border: #E2DCCB;
+      --text: #1B211E;
+      --muted: #5E665F;
+      --primary: #0F4D3A;
+      --primary-hover: #0A3A2B;
+      --gold: #B08A2E;
+      --danger: #9B2C2C;
+      --warning: #8A6A1F;
+      --success: #2F6B4F;
+      --shadow: 0 24px 60px rgba(27, 33, 30, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 16px; line-height: 1.6; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    h1, h2, h3, h4 { font-weight: 600; line-height: 1.15; }
+    .display { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; }
+
+    /* Hidden chrome: the preview banner and progress bar are developer notes, not customer UI */
+    #scrollProgress, .mode-banner, .shops-strip { display: none !important; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 244, 236, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--primary); }
+    .brand-logo { width: 38px; height: 38px; border-radius: 0; object-fit: contain; }
+    .brand span { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 600; letter-spacing: 0.06em; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons: square corners, no shadows, no motion beyond colour */
+    .btn {
+      border: 1px solid transparent; border-radius: 2px; padding: 12px 22px;
+      font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #FFFDF8; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: #F4EBD2; color: var(--warning); border-color: #E6D6A8; }
+    .btn-danger { background: #F6E3E1; color: var(--danger); border-color: #E9C4C0; }
+    .cart-badge {
+      display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+      background: var(--gold); color: #fff; font-size: 0.75rem; font-weight: 700; border-radius: 999px;
+    }
+    .bounce { animation: none; }
+    .ripple { display: none; }
+
+    /* Hero: left-aligned editorial headline with one gold rule */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .hero { padding: 84px 0 64px; max-width: 760px; }
+    .hero-pill { display: none; }
+    .hero::before {
+      content: ""; display: block; width: 56px; height: 1px; background: var(--gold); margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+      font-size: clamp(2.6rem, 6.2vw, 4.6rem); line-height: 1.02; letter-spacing: -0.01em;
+      color: var(--primary); margin-bottom: 22px;
+    }
+    .hero p { color: var(--muted); max-width: 46ch; font-size: 1.05rem; margin-bottom: 34px; }
+
+    /* Categories: three plain doors, not cards */
+    .doors {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 72px;
+    }
+    .door {
+      background: none; border: 0; border-right: 1px solid var(--border); text-align: left;
+      padding: 28px 24px; cursor: pointer; font: inherit; color: var(--text);
+    }
+    .door:last-child { border-right: 0; }
+    .door strong { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 600; color: var(--primary); }
+    .door span { display: block; color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .door:hover strong { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
+
+    /* Catalogue controls */
+    .section-head { margin-bottom: 28px; }
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;
+      font-size: clamp(2rem, 4vw, 2.6rem); color: var(--text);
+    }
+    .section-sub { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 36px;
+    }
+    .search-box { flex: 1; min-width: 220px; max-width: 360px; }
+    .search-box input {
+      width: 100%; padding: 10px 0; background: transparent; border: 0; border-bottom: 1px solid transparent;
+      color: var(--text); font: inherit; font-size: 0.98rem; outline: none;
+    }
+    .search-box input::placeholder { color: #8A918B; }
+    .search-box input:focus { border-bottom-color: var(--gold); }
+    .pills { display: flex; gap: 22px; flex-wrap: wrap; }
+    .pill {
+      background: none; border: 0; padding: 8px 0; font: inherit; font-size: 0.98rem; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .pill:hover { color: var(--text); }
+    .pill.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    /* Product cards: flat, no borders, no shadows */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 24px;
+      margin-bottom: 80px;
+    }
+    .card {
+      background: none; border: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .card.visible { opacity: 1; transform: none; }
+    .product-art {
+      position: relative; aspect-ratio: 4 / 5; background: var(--surface-2);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .art-mark {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3.4rem; font-weight: 500;
+      color: rgba(15, 77, 58, 0.28);
+    }
+    .tag {
+      position: absolute; left: 12px; bottom: 12px; background: var(--surface); color: var(--text);
+      font-size: 0.78rem; font-weight: 600; padding: 4px 10px;
+    }
+    .off-tag {
+      position: absolute; top: 12px; right: 12px; background: var(--primary); color: #FFFDF8;
+      font-size: 0.78rem; font-weight: 600; padding: 4px 10px;
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .split-pill { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+    .card p { flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; flex-wrap: wrap; }
+    .price-wrap { display: flex; align-items: baseline; gap: 8px; }
+    .price { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .mrp { font-size: 0.9rem; color: var(--muted); text-decoration: line-through; }
+    .card .btn { padding: 9px 16px; font-size: 0.88rem; }
+
+    .skeleton { height: 360px; background: var(--surface-2); }
+    .grid > p { color: var(--muted); }
+
+    /* Buying guide: plain columns with rules */
+    .guides-section { padding: 64px 0 40px; border-top: 1px solid var(--border); }
+    .guides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; margin-top: 28px; }
+    .guide-card { border-top: 2px solid var(--primary); padding-top: 18px; }
+    .guide-card h4 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+    .guide-card p { font-size: 0.95rem; color: var(--muted); }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 32px 0; }
+    .footer-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: center; color: var(--muted); font-size: 0.92rem; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; cursor: pointer; }
+    .footer-links a:hover { color: var(--primary); text-decoration: underline; }
+
+    /* Cart drawer */
+    .overlay { position: fixed; inset: 0; background: rgba(27, 33, 30, 0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 200; }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100vh; width: min(440px, 100vw);
+      background: var(--surface); border-left: 1px solid var(--border);
+      transform: translateX(100%); transition: transform 0.3s ease; z-index: 210; display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-foot { padding: 20px; border-top: 1px solid var(--border); background: var(--bg); }
+    .cart-item { background: var(--bg); padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 30px; height: 30px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; }
+    .breakdown-box { background: var(--bg); border: 1px solid var(--border); padding: 12px 14px; margin-bottom: 14px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+    .breakdown-row { display: flex; justify-content: space-between; }
+
+    /* Modals */
+    .modal-wrap {
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 18px; z-index: 300;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; background: rgba(27, 33, 30, 0.5);
+    }
+    .modal-wrap.open { opacity: 1; pointer-events: all; }
+    .modal {
+      width: min(640px, 100%); max-height: 92vh; overflow-y: auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 4px; padding: 28px; box-shadow: var(--shadow);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal h3, .modal-head h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; font-weight: 600; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 11px 14px; border-radius: 2px; background: #fff; border: 1px solid var(--border);
+      color: var(--text); font: inherit; font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+    .modal input, .modal select, .modal textarea { color: var(--text) !important; background: #fff !important; }
+    [style*="color:#fff"], [style*="color: #fff"] { color: var(--text) !important; }
+    .hp-field { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; pointer-events: none; }
+
+    .upi-box { border: 1px solid var(--border); background: var(--bg); padding: 18px; margin: 16px 0; }
+    .upi-grid { display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; margin-top: 12px; }
+    @media (max-width: 520px) { .upi-grid { grid-template-columns: 1fr; text-align: center; } }
+    .qr-img { width: 140px; height: 140px; background: #fff; padding: 6px; margin: 0 auto; border: 1px solid var(--border); }
+
+    .check-circle {
+      width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; background: #E4EFE8;
+      border: 1px solid var(--success); display: grid; place-items: center; color: var(--success); font-size: 1.8rem;
+    }
+
+    .tabs { display: flex; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+    .admin-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .admin-row { background: var(--bg); border: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .admin-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .status-badge { font-size: 0.78rem; font-weight: 600; padding: 3px 9px; background: #F4EBD2; color: var(--warning); }
+    .status-badge.ACCEPTED, .status-badge.SHIPPED { background: #E4EFE8; color: var(--success); }
+    .status-badge.CANCELLED { background: #F6E3E1; color: var(--danger); }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--primary); color: #FFFDF8; padding: 12px 22px; font-size: 0.92rem; font-weight: 500;
+      z-index: 999; transition: transform 0.3s ease; border-radius: 2px;
+    }
+    #toast { opacity: 0; visibility: hidden; }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+
+    /* Small screens */
+    @media (max-width: 720px) {
+      .hero { padding: 56px 0 44px; }
+      .doors { grid-template-columns: 1fr; }
+      .door { border-right: 0; border-bottom: 1px solid var(--border); padding: 20px 4px; }
+      .door:last-child { border-bottom: 0; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 28px 14px; }
+      .art-mark { font-size: 2.4rem; }
+      .card-footer { flex-direction: column; align-items: stretch; }
+      .card .btn { width: 100%; }
+      .nav-wrap { padding: 12px 16px; }
+      .brand span { font-size: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scrollProgress"></div>
+  <div id="modeBanner" class="mode-banner">Checking backend connection...</div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <img src="logo.png" alt="Vastrylo logo" class="brand-logo" width="40" height="40" />
+        <span>Vastrylo</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="toggleCart(true)">
+          Cart <span id="cartCount" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Fashion for every you.</h1>
+      <p>Quality fabrics, comfortable fits and honest prices for Men, Women and Kids. Book your order with a small UPI payment and pay the rest on delivery.</p>
+      <a href="#catalog" class="btn btn-primary">Shop the collection</a>
+    </section>
+
+    <nav class="doors" aria-label="Shop by category">
+      <button class="door" onclick="setCategory('Men', document.querySelectorAll('#categoryPills .pill')[1]); document.getElementById('catalog').scrollIntoView()">
+        <strong>Men</strong><span>Casual, western and ethnic wear</span>
+      </button>
+      <button class="door" onclick="setCategory('Women', document.querySelectorAll('#categoryPills .pill')[2]); document.getElementById('catalog').scrollIntoView()">
+        <strong>Women</strong><span>Western and ethnic wear for every occasion</span>
+      </button>
+      <button class="door" onclick="setCategory('Kids', document.querySelectorAll('#categoryPills .pill')[3]); document.getElementById('catalog').scrollIntoView()">
+        <strong>Kids</strong><span>Comfortable styles for everyday wear</span>
+      </button>
+    </nav>
+
+    <div class="shops-strip" aria-label="Featured Partner Shops" style="display:none">
+      <div id="shopsTrack" class="shops-track"></div>
+    </div>
+
+    <section id="catalog">
+      <div class="section-head">
+        <h2 class="section-title">Shop all</h2>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search Men, Women &amp; Kids styles..." oninput="renderProducts()" />
+        </div>
+        <div class="pills" id="categoryPills">
+          <button class="pill active" onclick="setCategory('All', this)">All</button>
+          <button class="pill" onclick="setCategory('Men', this)">Men</button>
+          <button class="pill" onclick="setCategory('Women', this)">Women</button>
+          <button class="pill" onclick="setCategory('Kids', this)">Kids</button>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </section>
+
+    <section class="guides-section">
+      <h2 class="section-title">Shopping with Vastrylo</h2>
+      <p class="section-sub">Simple answers on how ordering, sizing and returns work.</p>
+      <div class="guides-grid">
+        <article class="guide-card">
+          <h4>How Partial Cash on Delivery Works</h4>
+          <p>Confirm your order with a small UPI booking payment. The remaining balance is paid in cash or UPI when your order is delivered. Both amounts are shown at checkout and make up your total.</p>
+        </article>
+        <article class="guide-card">
+          <h4>Finding Your Size</h4>
+          <p>Check the size chart listed on each product page. Size charts use standard measurements, and a minor tolerance of 0.5 to 1 inch may occur depending on the fabric and style.</p>
+        </article>
+        <article class="guide-card">
+          <h4>7-Day Easy Returns &amp; Exchanges</h4>
+          <p>Not completely satisfied? Return or exchange within 7 days of delivery. Items must be unused, unwashed, and with tags and packaging intact. Innerwear, socks and customised items are not returnable.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>&copy; 2026 Vastrylo. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="shipping.html">Shipping Policy</a>
+        <a href="returns.html">Return &amp; Refund Policy</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a onclick="openAdminModal()">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Slide-Out Drawer -->
+  <div id="cartOverlay" class="overlay" onclick="toggleCart(false)"></div>
+  <aside id="cartDrawer" class="drawer" aria-label="Shopping Cart">
+    <div class="drawer-head">
+      <h3>Your Cart</h3>
+      <button class="btn btn-ghost" onclick="toggleCart(false)">Close</button>
+    </div>
+    <div id="cartItems" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <div class="breakdown-box">
+        <div class="breakdown-row">
+          <span style="color:var(--muted);">Total Order Value</span>
+          <strong id="cartTotal">₹0</strong>
+        </div>
+        <div class="breakdown-row">
+          <span style="color:#a5b4fc;">Booking Fee (Pay Now via UPI)</span>
+          <strong id="cartAdvance" style="color:#a5b4fc;">₹0</strong>
+        </div>
+        <div class="breakdown-row">
+          <span style="color:var(--accent);">Cash on Delivery (On Arrival)</span>
+          <strong id="cartCod" style="color:var(--accent);">₹0</strong>
+        </div>
+      </div>
+      <button id="checkoutBtn" class="btn btn-success" style="width:100%;" onclick="openCheckoutModal()">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Partial-COD Checkout Modal -->
+  <div id="checkoutModal" class="modal-wrap">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Checkout & Partial COD</h3>
+        <button class="btn btn-ghost" onclick="closeModal('checkoutModal')">Close</button>
+      </div>
+      <form id="checkoutForm" onsubmit="handleOrderSubmit(event)">
+        <!-- Honeypot Bot Trap -->
+        <input type="text" id="hpWebsite" class="hp-field" tabindex="-1" autocomplete="off" />
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="custName" required placeholder="e.g. Rahul Sharma" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label>10-Digit Mobile Number (WhatsApp preferred for tracking)</label>
+          <input type="tel" id="custPhone" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Full Delivery Address</label>
+          <textarea id="custAddress" rows="2" required placeholder="House/Flat No., Street, Landmark, City, State" maxlength="300"></textarea>
+        </div>
+        <div class="form-group">
+          <label>6-Digit PIN Code</label>
+          <input type="text" id="custPincode" required pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 110001" />
+        </div>
+
+        <div id="upiPaymentSection" class="upi-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#c7d2fe;">Step 2: Pay Booking Fee via UPI</strong>
+            <span style="font-size:0.82rem; color:var(--accent); font-weight:700;">Pay Remaining <span id="chkCodLabel">₹0</span> on Delivery</span>
+          </div>
+          <div class="upi-grid">
+            <img id="upiQrImg" class="qr-img" alt="UPI Payment QR Code" />
+            <div>
+              <div style="font-size:0.88rem; margin-bottom:6px;">
+                Scan QR or pay <strong id="chkAdvanceLabel" style="color:#fff; font-size:1.05rem;">₹0</strong> to:
+              </div>
+              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; font-family:monospace; font-size:0.88rem; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="upiIdDisplay"></span>
+                <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.75rem;" onclick="copyUpiId()">Copy</button>
+              </div>
+              <a id="upiDeepLink" href="#" class="btn btn-primary" style="width:100%; padding:8px; font-size:0.84rem; margin-bottom:10px;">
+                Open UPI App (GPay / PhonePe / Paytm)
+              </a>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Enter 12-Digit UPI UTR / Reference No. after paying</label>
+                <input type="text" id="custUtr" placeholder="e.g. 412398765432" maxlength="22" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Cloudflare Turnstile Container -->
+        <div id="turnstileContainer" style="margin-bottom:14px;"></div>
+
+        <button type="submit" id="placeOrderBtn" class="btn btn-success" style="width:100%; padding:13px;">
+          Confirm Order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div id="successModal" class="modal-wrap">
+    <div class="modal" style="text-align:center;">
+      <div class="check-circle">&#10003;</div>
+      <h2 id="confHeading" style="margin-bottom:8px;">Order Received!</h2>
+      <p id="confSubtext" style="color:var(--muted); margin-bottom:18px;"></p>
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:20px; text-align:left; display:flex; flex-direction:column; gap:6px;">
+        <div><strong>Order ID:</strong> <span id="confOrderId"></span></div>
+        <div><strong>Total Order Value:</strong> <span id="confTotal"></span></div>
+        <div><strong>UPI Booking Fee Submitted:</strong> <span id="confAdvance" style="color:#a5b4fc;"></span></div>
+        <div><strong>Payable on Delivery (COD):</strong> <span id="confCod" style="color:var(--accent); font-weight:700;"></span></div>
+      </div>
+      <button class="btn btn-primary" onclick="closeModal('successModal')">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="modal-wrap">
+    <div class="modal" style="width:min(820px, 100%);">
+      <div class="modal-head">
+        <h3>Vastrylo Admin Panel</h3>
+        <button class="btn btn-ghost" onclick="closeModal('adminModal')">Close</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p id="adminLoginHint" style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;"></p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" id="adminEmail" required placeholder="admin@yourdomain.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="adminPassword" required placeholder="Enter password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin Panel</button>
+        </form>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <span id="adminUserLabel" style="font-size:0.85rem; color:var(--accent); font-weight:600;"></span>
+          <button class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="handleAdminLogout()">Sign Out</button>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchAdminTab('orders', this)">Orders & Verification</button>
+          <button class="tab-btn" onclick="switchAdminTab('products', this)">Products & Secret Links</button>
+          <button class="tab-btn" onclick="switchAdminTab('shops', this)">Shops</button>
+          <button class="tab-btn" onclick="switchAdminTab('clients', this)">Clients</button>
+        </div>
+
+        <div id="tab-orders" class="admin-tab">
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+            Verify the customer's UPI UTR in your bank/UPI app, then copy their address and open the secret supplier link to book the COD order.
+          </p>
+          <div id="adminOrdersList" class="admin-list"></div>
+        </div>
+
+        <div id="tab-products" class="admin-tab" style="display:none;">
+          <form onsubmit="addProduct(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
+            <input type="text" id="newProdName" placeholder="Product Name" required style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <select id="newProdCat" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;">
+              <option value="Men">Men</option>
+              <option value="Women">Women</option>
+              <option value="Kids">Kids</option>
+            </select>
+            <input type="number" id="newProdMrp" placeholder="Market MRP (e.g. 1999)" min="1" required style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="newProdCost" placeholder="COD Amount / Cost (e.g. 800)" min="1" required oninput="updateLiveTotalPreview()" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="newProdProfit" placeholder="Your Profit / Advance UPI (e.g. 200)" min="0" required oninput="updateLiveTotalPreview()" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <div id="liveTotalPreview" style="padding:10px; border-radius:10px; background:rgba(16,185,129,0.12); color:#6ee7b7; font-size:0.85rem; font-weight:700; display:flex; align-items:center;">
+              Customer Price: ₹0
+            </div>
+            <input type="url" id="newProdSecretUrl" placeholder="Supplier URL" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
+            <input type="text" id="newProdDesc" placeholder="Short product description for customers" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Product & Save Secret Link</button>
+          </form>
+          <div id="adminProductsList" class="admin-list"></div>
+        </div>
+
+        <div id="tab-shops" class="admin-tab" style="display:none;">
+          <form onsubmit="addShop(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+            <input type="text" id="newShopName" placeholder="Shop Name" required style="padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+            <input type="text" id="newShopCat" placeholder="Category (e.g. Fashion, Tech)" required style="padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+            <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Partner Shop</button>
+          </form>
+          <div id="adminShopsList" class="admin-list"></div>
+        </div>
+
+        <div id="tab-clients" class="admin-tab" style="display:none;">
+          <form onsubmit="addClient(event)" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px;">
+            <input type="text" id="newClientName" placeholder="Client Name" required style="padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+            <input type="text" id="newClientPhone" placeholder="Phone" required style="padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+            <input type="text" id="newClientCity" placeholder="City" required style="padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+            <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Client</button>
+          </form>
+          <div id="adminClientsList" class="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="modal-wrap">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="infoTitle"></h3>
+        <button class="btn btn-ghost" onclick="closeModal('infoModal')">Close</button>
+      </div>
+      <div id="infoBody" style="color:var(--muted); font-size:0.93rem; display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const SecurityGuard = {
+      escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      },
+      isSuspicious(str) {
+        const rx = /(SELECT\s+.*FROM|DROP\s+TABLE|<script|ignore previous instructions)/i;
+        return rx.test(String(str || ''));
+      }
+    };
+
+    const cfg = window.SHOPVERSE_CONFIG || {};
+    const UPI_ID = cfg.UPI_ID || 'yourname@upi';
+    const UPI_NAME = cfg.UPI_NAME || 'Vastrylo';
+    const TURNSTILE_SITE_KEY = cfg.TURNSTILE_SITE_KEY || '';
+
+    const isLiveBackend = Boolean(
+      cfg.SUPABASE_URL &&
+      cfg.SUPABASE_ANON_KEY &&
+      cfg.SUPABASE_URL.startsWith('https://') &&
+      !cfg.SUPABASE_URL.includes('PASTE_YOUR')
+    );
+
+    const supabaseClient = isLiveBackend
+      ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+      : null;
+
+    // Dynamically load Cloudflare Turnstile if configured
+    if (TURNSTILE_SITE_KEY) {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+
+    const DEMO_SHOPS = [];
+    const DEMO_PRODUCTS = [];
+
+    let products = [];
+    let shops = [];
+    let secretLinksMap = JSON.parse(localStorage.getItem('sv_demo_secrets') || '{}');
+    let orderAddressMap = new Map(); // Safe lookup map for Copy Address (prevents inline JS escaping bugs)
+    let clients = JSON.parse(localStorage.getItem('sv_demo_clients') || '[]');
+    let demoOrders = JSON.parse(localStorage.getItem('sv_demo_orders') || '[]');
+    let cart = JSON.parse(localStorage.getItem('sv_cart') || '[]');
+    let activeCategory = 'All';
+
+    const ICONS = {
+      headphones: `<svg viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.7"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      watch: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.7"><circle cx="12" cy="12" r="6"/><polyline points="12 9 12 12 14 13"/><path d="M9 2h6l1 4H8l1-4zM8 18h8l-1 4H9l-1-4z"/></svg>`,
+      keyboard: `<svg viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="1.7"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>`,
+      lamp: `<svg viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="1.7"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg>`,
+      bag: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.7"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+      bottle: `<svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.7"><path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3V2z"/></svg>`,
+      box: `<svg viewBox="0 0 24 24" fill="none" stroke="#c7d2fe" stroke-width="1.7"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg>`
+    };
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('scrollProgress').style.width = pct + '%';
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn');
+      if (!btn) return;
+      const circle = document.createElement('span');
+      const d = Math.max(btn.clientWidth, btn.clientHeight);
+      circle.style.width = circle.style.height = d + 'px';
+      const rect = btn.getBoundingClientRect();
+      circle.style.left = (e.clientX - rect.left - d / 2) + 'px';
+      circle.style.top = (e.clientY - rect.top - d / 2) + 'px';
+      circle.className = 'ripple';
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      navigator.clipboard.writeText(text).then(() => showToast(label));
+    }
+
+    function copyOrderAddress(orderId) {
+      const addr = orderAddressMap.get(orderId);
+      if (addr) copyText(addr, 'Customer address copied!');
+    }
+
+    async function initApp() {
+      const banner = document.getElementById('modeBanner');
+      if (isLiveBackend) {
+        banner.className = 'mode-banner live';
+        banner.textContent = 'Live Production Mode: Hardened Supabase Backend & Serverless Partial-COD Active.';
+        const [{ data: pData }, { data: sData }] = await Promise.all([
+          supabaseClient.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+          supabaseClient.from('shops').select('*').eq('is_active', true).order('created_at', { ascending: false })
+        ]);
+        products = pData || [];
+        shops = sData || [];
+      } else {
+        banner.textContent = 'Preview Mode: Edit config.js with your Supabase Keys & UPI ID to go live.';
+        products = JSON.parse(localStorage.getItem('sv_demo_products') || 'null') || DEMO_PRODUCTS;
+        shops = JSON.parse(localStorage.getItem('sv_demo_shops') || 'null') || DEMO_SHOPS;
+      }
+      renderShops();
+      renderProducts();
+      updateCartUI();
+    }
+
+    function renderShops() {
+      const track = document.getElementById('shopsTrack');
+      const list = shops.length ? shops : DEMO_SHOPS;
+      const doubled = [...list, ...list, ...list];
+      track.innerHTML = doubled.map(s => `
+        <div class="shop-chip">
+          <div class="shop-avatar">${SecurityGuard.escapeHTML(s.name.charAt(0))}</div>
+          <div>
+            <div style="font-weight:700; font-size:0.92rem;">${SecurityGuard.escapeHTML(s.name)}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${SecurityGuard.escapeHTML(s.category)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('productGrid');
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">${products.length ? 'No products found.' : 'New styles arriving soon. Check back shortly.'}</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p, idx) => {
+        const mrp = Number(p.mrp || Math.round(p.price * 1.4));
+        const discount = Math.max(0, Math.round(((mrp - p.price) / mrp) * 100));
+        const adv = Number(p.advance_upi || 0);
+        const cod = Number(p.cod_amount || p.price);
+        return `
+        <article class="card" style="transition-delay:${Math.min(idx * 55, 300)}ms">
+          <div class="product-art">
+            <span class="tag">${SecurityGuard.escapeHTML(p.category)}</span>
+            ${discount > 0 ? `<span class="off-tag">${discount}% OFF</span>` : ''}
+            <span class="art-mark" aria-hidden="true">V</span>
+          </div>
+          <h3>${SecurityGuard.escapeHTML(p.name)}</h3>
+          <p>${SecurityGuard.escapeHTML(p.description || '')}</p>
+          <div class="split-pill">
+            ${adv > 0 ? `Book with ₹${adv} UPI &bull; Pay ₹${cod.toLocaleString('en-IN')} COD` : `100% Cash on Delivery`}
+          </div>
+          <div class="card-footer">
+            <div class="price-wrap">
+              <span class="price">₹${Number(p.price).toLocaleString('en-IN')}</span>
+              ${mrp > p.price ? `<span class="mrp">₹${mrp.toLocaleString('en-IN')}</span>` : ''}
+            </div>
+            <button class="btn btn-primary" onclick="addToCart('${SecurityGuard.escapeHTML(p.id)}')">Add to Cart</button>
+          </div>
+        </article>`;
+      }).join('');
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.card').forEach(c => c.classList.add('visible'));
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) existing.qty += 1;
+      else cart.push({
+        id: prod.id, name: prod.name, price: Number(prod.price),
+        advance_upi: Number(prod.advance_upi || 0),
+        cod_amount: Number(prod.cod_amount || prod.price),
+        qty: 1
+      });
+      localStorage.setItem('sv_cart', JSON.stringify(cart));
+      updateCartUI(true);
+      showToast(`Added "${prod.name}" to cart`);
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== productId);
+      localStorage.setItem('sv_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const totalAdv = cart.reduce((s, i) => s + Number(i.advance_upi || 0) * i.qty, 0);
+      const totalCod = cart.reduce((s, i) => s + Number(i.cod_amount || i.price) * i.qty, 0);
+      return { totalQty, totalAmt, totalAdv, totalCod };
+    }
+
+    function updateCartUI(animate = false) {
+      const { totalQty, totalAmt, totalAdv, totalCod } = getCartTotals();
+      const countEl = document.getElementById('cartCount');
+      countEl.textContent = totalQty;
+      if (animate) {
+        countEl.classList.remove('bounce');
+        void countEl.offsetWidth;
+        countEl.classList.add('bounce');
+      }
+
+      const listEl = document.getElementById('cartItems');
+      if (!cart.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:40px;">Your cart is empty.</p>`;
+      } else {
+        listEl.innerHTML = cart.map(i => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700; font-size:0.95rem;">${SecurityGuard.escapeHTML(i.name)}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                ₹${i.price} (UPI ₹${i.advance_upi} + COD ₹${i.cod_amount})
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.id)}', -1)">-</button>
+              <span>${i.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.id)}', 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('cartTotal').textContent = '₹' + totalAmt.toLocaleString('en-IN');
+      document.getElementById('cartAdvance').textContent = '₹' + totalAdv.toLocaleString('en-IN');
+      document.getElementById('cartCod').textContent = '₹' + totalCod.toLocaleString('en-IN');
+      document.getElementById('checkoutBtn').disabled = cart.length === 0;
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cartOverlay').classList.toggle('open', open);
+      document.getElementById('cartDrawer').classList.toggle('open', open);
+    }
+
+    function openCheckoutModal() {
+      if (!cart.length) return;
+      toggleCart(false);
+      const { totalAdv, totalCod } = getCartTotals();
+      const upiSec = document.getElementById('upiPaymentSection');
+      const utrInput = document.getElementById('custUtr');
+
+      if (totalAdv > 0) {
+        upiSec.style.display = 'block';
+        utrInput.required = true;
+        document.getElementById('chkAdvanceLabel').textContent = '₹' + totalAdv.toLocaleString('en-IN');
+        document.getElementById('chkCodLabel').textContent = '₹' + totalCod.toLocaleString('en-IN');
+        document.getElementById('upiIdDisplay').textContent = UPI_ID;
+
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${totalAdv}&cu=INR&tn=${encodeURIComponent('Vastrylo Order Booking')}`;
+        document.getElementById('upiDeepLink').href = upiUrl;
+        document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+      } else {
+        upiSec.style.display = 'none';
+        utrInput.required = false;
+      }
+
+      if (TURNSTILE_SITE_KEY && window.turnstile) {
+        const container = document.getElementById('turnstileContainer');
+        container.innerHTML = '';
+        window.turnstile.render(container, { sitekey: TURNSTILE_SITE_KEY, theme: 'dark' });
+      }
+
+      document.getElementById('checkoutModal').classList.add('open');
+    }
+
+    function copyUpiId() {
+      copyText(UPI_ID, 'UPI ID copied!');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    async function handleOrderSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('placeOrderBtn');
+      const honeypot = document.getElementById('hpWebsite').value;
+      const customer = {
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        address: document.getElementById('custAddress').value.trim(),
+        pincode: document.getElementById('custPincode').value.trim()
+      };
+      const upiUtr = document.getElementById('custUtr').value.trim();
+      const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+
+      if (SecurityGuard.isSuspicious(customer.name) || SecurityGuard.isSuspicious(customer.address) || SecurityGuard.isSuspicious(upiUtr)) {
+        return showToast('Blocked suspicious input.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting Order...';
+
+      try {
+        if (isLiveBackend) {
+          const res = await fetch('/.netlify/functions/create-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              items: cart.map(i => ({ product_id: i.id, quantity: i.qty })),
+              customer,
+              upiUtr,
+              honeypot,
+              turnstileToken
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Order failed');
+          showOrderSuccess(data);
+        } else {
+          const { totalAmt, totalAdv, totalCod } = getCartTotals();
+          const orderId = 'SV-' + Math.random().toString(16).substring(2, 10).toUpperCase();
+          const orderStatus = totalAdv > 0 ? 'PENDING_VERIFICATION' : 'ACCEPTED';
+          demoOrders.unshift({
+            id: orderId, customer_name: customer.name, phone: customer.phone,
+            address: customer.address, pincode: customer.pincode,
+            total_amount: totalAmt, advance_upi_amount: totalAdv, cod_remaining_amount: totalCod,
+            upi_utr: upiUtr || null, payment_method: totalAdv > 0 ? 'PARTIAL_COD' : 'COD',
+            order_status: orderStatus,
+            items: cart.map(i => ({ product_id: i.id, product_name: i.name, quantity: i.qty }))
+          });
+          localStorage.setItem('sv_demo_orders', JSON.stringify(demoOrders));
+          showOrderSuccess({
+            orderId, totalAmount: totalAmt, advanceUpiAmount: totalAdv,
+            codRemainingAmount: totalCod, orderStatus
+          });
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Order';
+      }
+    }
+
+    function showOrderSuccess(data) {
+      cart = [];
+      localStorage.setItem('sv_cart', '[]');
+      updateCartUI();
+      document.getElementById('checkoutForm').reset();
+      closeModal('checkoutModal');
+
+      const isPending = data.orderStatus === 'PENDING_VERIFICATION';
+      document.getElementById('confHeading').textContent = isPending ? 'Order Submitted!' : 'Your order is accepted!';
+      document.getElementById('confSubtext').textContent = isPending
+        ? 'We have received your UPI UTR number. Once verified, we will dispatch your order and send tracking on WhatsApp.'
+        : 'Thank you for shopping with Vastrylo. Your order is confirmed for dispatch.';
+      document.getElementById('confOrderId').textContent = data.orderId;
+      document.getElementById('confTotal').textContent = '₹' + Number(data.totalAmount).toLocaleString('en-IN');
+      document.getElementById('confAdvance').textContent = '₹' + Number(data.advanceUpiAmount || 0).toLocaleString('en-IN');
+      document.getElementById('confCod').textContent = '₹' + Number(data.codRemainingAmount || data.totalAmount).toLocaleString('en-IN');
+      document.getElementById('successModal').classList.add('open');
+    }
+
+    // ============================================================
+    // ADMIN PANEL
+    // ============================================================
+    function updateLiveTotalPreview() {
+      const c = parseInt(document.getElementById('newProdCost').value || '0', 10);
+      const p = parseInt(document.getElementById('newProdProfit').value || '0', 10);
+      document.getElementById('liveTotalPreview').textContent = `Customer Price: ₹${(c + p).toLocaleString('en-IN')}`;
+    }
+
+    async function openAdminModal() {
+      document.getElementById('adminModal').classList.add('open');
+      const hint = document.getElementById('adminLoginHint');
+      if (isLiveBackend) {
+        hint.textContent = 'Sign in with your Supabase Admin email and password.';
+        const { data } = await supabaseClient.auth.getSession();
+        if (data.session) showAdminDashboard(data.session.user.email);
+      } else {
+        hint.textContent = 'Preview Mode: any email and password opens a demo panel stored only on this device. Connect Supabase to enable real admin sign-in.';
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      if (isLiveBackend) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) return showToast('Login failed: ' + error.message);
+        showAdminDashboard(data.user.email);
+      } else {
+        showAdminDashboard(email + ' (Preview)');
+      }
+    }
+
+    async function handleAdminLogout() {
+      if (isLiveBackend) await supabaseClient.auth.signOut();
+      document.getElementById('adminDashboard').style.display = 'none';
+      document.getElementById('adminLoginBox').style.display = 'block';
+    }
+
+    async function showAdminDashboard(email) {
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminDashboard').style.display = 'block';
+      document.getElementById('adminUserLabel').textContent = 'Signed in as: ' + email;
+      await refreshAdminLists();
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+      document.getElementById('tab-' + tab).style.display = 'block';
+    }
+
+    async function refreshAdminLists() {
+      let orderList = demoOrders;
+      let clientList = clients;
+
+      if (isLiveBackend) {
+        const [
+          { data: oData },
+          { data: oiData },
+          { data: cData },
+          { data: secData }
+        ] = await Promise.all([
+          supabaseClient.from('orders').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('order_items').select('*'),
+          supabaseClient.from('clients').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('product_secrets').select('*')
+        ]);
+
+        secretLinksMap = {};
+        (secData || []).forEach(s => { secretLinksMap[s.product_id] = s.supplier_url; });
+
+        orderList = (oData || []).map(o => ({
+          ...o,
+          items: (oiData || []).filter(i => i.order_id === o.id)
+        }));
+        clientList = cData || [];
+      }
+
+      orderAddressMap.clear();
+
+      document.getElementById('adminOrdersList').innerHTML = orderList.length
+        ? orderList.map(o => {
+          const fullAddr = `${o.customer_name}, ${o.phone}, ${o.address} - PIN: ${o.pincode}`;
+          orderAddressMap.set(o.id, fullAddr);
+
+          const itemsHtml = (o.items || []).map(it => {
+            const supUrl = secretLinksMap[it.product_id];
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.83rem; padding:6px 8px; background:var(--surface); border-radius:8px;">
+              <span>${it.quantity}x ${SecurityGuard.escapeHTML(it.product_name)}</span>
+              ${supUrl ? `<a href="${SecurityGuard.escapeHTML(supUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-warning" style="padding:4px 10px; font-size:0.74rem;">Open Supplier Link &rarr;</a>` : `<span style="color:var(--muted); font-size:0.75rem;">No supplier link</span>`}
+            </div>`;
+          }).join('');
+
+          return `
+          <div class="admin-row">
+            <div class="admin-row-top">
+              <div>
+                <strong>${SecurityGuard.escapeHTML(o.id)}</strong>
+                <span class="status-badge ${SecurityGuard.escapeHTML(o.order_status)}">${SecurityGuard.escapeHTML(o.order_status)}</span>
+                <div style="font-size:0.85rem; margin-top:4px;"><strong>${SecurityGuard.escapeHTML(o.customer_name)}</strong> &bull; ${SecurityGuard.escapeHTML(o.phone)}</div>
+                <div style="font-size:0.8rem; color:var(--muted);">${SecurityGuard.escapeHTML(o.address)} - ${SecurityGuard.escapeHTML(o.pincode)}</div>
+              </div>
+              <div style="text-align:right; font-size:0.84rem;">
+                <div>UPI Profit: <strong style="color:#a5b4fc;">₹${Number(o.advance_upi_amount || 0)}</strong></div>
+                <div>COD to Book: <strong style="color:var(--accent);">₹${Number(o.cod_remaining_amount || o.total_amount)}</strong></div>
+                ${o.upi_utr ? `<div style="color:#fde68a; font-family:monospace; margin-top:3px;">UTR: ${SecurityGuard.escapeHTML(o.upi_utr)}</div>` : ''}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">${itemsHtml}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="copyOrderAddress('${SecurityGuard.escapeHTML(o.id)}')">Copy Address</button>
+              <button class="btn btn-success" style="padding:6px 10px; font-size:0.78rem;" onclick="updateOrderStatus('${SecurityGuard.escapeHTML(o.id)}', 'ACCEPTED')">Verify & Accept</button>
+              <button class="btn btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="updateOrderStatus('${SecurityGuard.escapeHTML(o.id)}', 'SHIPPED')">Mark Shipped</button>
+              <button class="btn btn-danger" style="padding:6px 10px; font-size:0.78rem;" onclick="updateOrderStatus('${SecurityGuard.escapeHTML(o.id)}', 'CANCELLED')">Cancel</button>
+            </div>
+          </div>`;
+        }).join('')
+        : `<p style="color:var(--muted);">No orders received yet.</p>`;
+
+      document.getElementById('adminProductsList').innerHTML = products.map(p => {
+        const supUrl = secretLinksMap[p.id];
+        return `
+        <div class="admin-row">
+          <div class="admin-row-top">
+            <div>
+              <strong>${SecurityGuard.escapeHTML(p.name)}</strong>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                MRP ₹${p.mrp || p.price} &bull; Customer Pays ₹${p.price} (UPI Profit ₹${p.advance_upi || 0} + COD ₹${p.cod_amount || p.price}) &bull; Stock: ${p.stock ?? 100}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${supUrl ? `<a href="${SecurityGuard.escapeHTML(supUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-warning" style="padding:6px 10px; font-size:0.76rem;">Supplier Link</a>` : ''}
+              <button class="btn btn-danger" style="padding:6px 10px; font-size:0.76rem;" onclick="deleteProduct('${SecurityGuard.escapeHTML(p.id)}')">Delete</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('adminShopsList').innerHTML = shops.map(s => `
+        <div class="admin-row"><div><strong>${SecurityGuard.escapeHTML(s.name)}</strong> <span style="color:var(--muted);">&bull; ${SecurityGuard.escapeHTML(s.category)}</span></div></div>
+      `).join('');
+
+      document.getElementById('adminClientsList').innerHTML = clientList.length
+        ? clientList.map(c => `<div class="admin-row"><div><strong>${SecurityGuard.escapeHTML(c.name)}</strong> &bull; ${SecurityGuard.escapeHTML(c.phone)} (${SecurityGuard.escapeHTML(c.city)})</div></div>`).join('')
+        : `<p style="color:var(--muted);">No clients added yet.</p>`;
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      if (isLiveBackend) {
+        const payStatus = newStatus === 'ACCEPTED' || newStatus === 'SHIPPED' ? 'VERIFIED' : 'PENDING';
+        const { error } = await supabaseClient.from('orders').update({ order_status: newStatus, payment_status: payStatus }).eq('id', orderId);
+        if (error) return showToast('Error: ' + error.message);
+      } else {
+        const o = demoOrders.find(x => x.id === orderId);
+        if (o) o.order_status = newStatus;
+        localStorage.setItem('sv_demo_orders', JSON.stringify(demoOrders));
+      }
+      showToast(`Order ${orderId} marked as ${newStatus}`);
+      refreshAdminLists();
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      const codAmount = parseInt(document.getElementById('newProdCost').value, 10);
+      const advanceUpi = parseInt(document.getElementById('newProdProfit').value, 10);
+      const secretUrl = document.getElementById('newProdSecretUrl').value.trim();
+
+      const newProd = {
+        name: document.getElementById('newProdName').value.trim(),
+        category: document.getElementById('newProdCat').value,
+        mrp: parseInt(document.getElementById('newProdMrp').value, 10),
+        cod_amount: codAmount,
+        advance_upi: advanceUpi,
+        price: codAmount + advanceUpi,
+        description: document.getElementById('newProdDesc').value.trim(),
+        icon: 'box'
+      };
+
+      if (isLiveBackend) {
+        const { data, error } = await supabaseClient.from('products').insert([newProd]).select();
+        if (error) return showToast('Error: ' + error.message);
+        const created = data[0];
+        await supabaseClient.from('product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
+        products.unshift(created);
+        secretLinksMap[created.id] = secretUrl;
+      } else {
+        newProd.id = 'p_' + Date.now();
+        products.unshift(newProd);
+        secretLinksMap[newProd.id] = secretUrl;
+        localStorage.setItem('sv_demo_products', JSON.stringify(products));
+        localStorage.setItem('sv_demo_secrets', JSON.stringify(secretLinksMap));
+      }
+      e.target.reset();
+      updateLiveTotalPreview();
+      renderProducts();
+      refreshAdminLists();
+      showToast('Product & secret supplier link saved!');
+    }
+
+    async function deleteProduct(id) {
+      if (isLiveBackend) {
+        const { error } = await supabaseClient.from('products').delete().eq('id', id);
+        if (error) return showToast('Error: ' + error.message);
+      }
+      products = products.filter(p => p.id !== id);
+      if (!isLiveBackend) localStorage.setItem('sv_demo_products', JSON.stringify(products));
+      renderProducts();
+      refreshAdminLists();
+      showToast('Product removed');
+    }
+
+    async function addShop(e) {
+      e.preventDefault();
+      const s = {
+        name: document.getElementById('newShopName').value.trim(),
+        category: document.getElementById('newShopCat').value.trim()
+      };
+      if (isLiveBackend) {
+        const { data, error } = await supabaseClient.from('shops').insert([s]).select();
+        if (error) return showToast('Error: ' + error.message);
+        shops.unshift(data[0]);
+      } else {
+        s.id = 's_' + Date.now();
+        shops.unshift(s);
+        localStorage.setItem('sv_demo_shops', JSON.stringify(shops));
+      }
+      e.target.reset();
+      renderShops();
+      refreshAdminLists();
+      showToast('Shop added!');
+    }
+
+    async function addClient(e) {
+      e.preventDefault();
+      const c = {
+        name: document.getElementById('newClientName').value.trim(),
+        phone: document.getElementById('newClientPhone').value.trim(),
+        city: document.getElementById('newClientCity').value.trim()
+      };
+      if (isLiveBackend) {
+        const { error } = await supabaseClient.from('clients').insert([c]);
+        if (error) return showToast('Error: ' + error.message);
+      } else {
+        clients.unshift(c);
+        localStorage.setItem('sv_demo_clients', JSON.stringify(clients));
+      }
+      e.target.reset();
+      refreshAdminLists();
+      showToast('Client saved!');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
