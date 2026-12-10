@@ -1,8 +1,8 @@
 const crypto = require('crypto');
-const { createClient } = require('@supabase/supabase-js');
+const { Client } = require('pg');
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// NEON_DATABASE_URL: the pooled Postgres connection string, set ONLY in Netlify env vars.
+const databaseUrl = process.env.NEON_DATABASE_URL;
 const turnstileSecret = process.env.TURNSTILE_SECRET_KEY || '';
 
 const sanitize = (str) => String(str || '').replace(/[<>]/g, '').trim();
@@ -28,7 +28,7 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
   }
 
-  if (!supabaseUrl || !supabaseServiceKey) {
+  if (!databaseUrl) {
     return {
       statusCode: 500,
       headers,
@@ -36,7 +36,7 @@ exports.handler = async (event) => {
     };
   }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  const db = new Client({ connectionString: databaseUrl, ssl: { rejectUnauthorized: true } });
 
   try {
     const body = JSON.parse(event.body || '{}');
@@ -47,7 +47,7 @@ exports.handler = async (event) => {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Request rejected.' }) };
     }
 
-    // 2. Optional Cloudflare Turnstile Verification (active if TURNSTILE_SECRET_KEY is set in Netlify)
+    // 2. Optional Cloudflare Turnstile Verification
     // Trust only Netlify's connection-IP header. Do not trust user-controlled X-Forwarded-For.
     const rawClientIp = String(event.headers['x-nf-client-connection-ip'] || '').trim();
     const clientIp = rawClientIp && rawClientIp.length <= 64 ? rawClientIp : null;
@@ -92,27 +92,22 @@ exports.handler = async (event) => {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid shopping cart.' }) };
     }
 
+    await db.connect();
+
     // 3. Server-Side Rate Limiting (Max 3 orders per IP or Phone within 15 minutes)
-    const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const { count: phoneCount, error: phoneRateError } = await supabase
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', fifteenMinsAgo)
-      .eq('phone', phone);
-    if (phoneRateError) throw phoneRateError;
+    const { rows: rateRows } = await db.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE phone = $1) AS phone_count,
+         COUNT(*) FILTER (WHERE $2::text IS NOT NULL AND client_ip = $2) AS ip_count
+       FROM public.vastrylo_orders
+       WHERE created_at >= now() - interval '15 minutes'
+         AND (phone = $1 OR ($2::text IS NOT NULL AND client_ip = $2))`,
+      [phone, clientIp]
+    );
+    const phoneCount = Number(rateRows[0]?.phone_count || 0);
+    const ipCount = Number(rateRows[0]?.ip_count || 0);
 
-    let ipCount = 0;
-    if (clientIp) {
-      const { count, error: ipRateError } = await supabase
-        .from('orders')
-        .select('id', { count: 'exact', head: true })
-        .gte('created_at', fifteenMinsAgo)
-        .eq('client_ip', clientIp);
-      if (ipRateError) throw ipRateError;
-      ipCount = count || 0;
-    }
-
-    if ((phoneCount || 0) >= 3 || ipCount >= 3) {
+    if (phoneCount >= 3 || ipCount >= 3) {
       return {
         statusCode: 429,
         headers,
@@ -120,15 +115,16 @@ exports.handler = async (event) => {
       };
     }
 
-    // 4. Fetch real prices & split from Supabase (NEVER trust browser prices)
-    const productIds = items.map((i) => i.product_id);
-    const { data: dbProducts, error: prodError } = await supabase
-      .from('products')
-      .select('id, name, price, cod_amount, advance_upi, stock')
-      .in('id', productIds)
-      .eq('is_active', true);
+    // 4. Fetch real prices & split from the database (NEVER trust browser prices)
+    const productIds = [...new Set(items.map((i) => String(i.product_id)))];
+    const { rows: dbProducts } = await db.query(
+      `SELECT id, name, price, cod_amount, advance_upi, stock
+         FROM public.vastrylo_products
+        WHERE id = ANY($1::uuid[]) AND is_active = true`,
+      [productIds]
+    );
 
-    if (prodError || !dbProducts || dbProducts.length === 0) {
+    if (!dbProducts || dbProducts.length === 0) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'One or more products are no longer available.' }) };
     }
 
@@ -161,7 +157,7 @@ exports.handler = async (event) => {
       });
     }
 
-    // 5. Require 12-digit UTR if Advance UPI booking fee is required
+    // 5. Require UTR if Advance UPI booking fee is required
     if (serverAdvanceUpi > 0 && !/^[A-Z0-9]{10,22}$/.test(utr)) {
       return {
         statusCode: 400,
@@ -175,28 +171,32 @@ exports.handler = async (event) => {
     const method = serverAdvanceUpi > 0 ? 'PARTIAL_COD' : 'COD';
     const initialStatus = serverAdvanceUpi > 0 ? 'PENDING_VERIFICATION' : 'ACCEPTED';
 
-    // Persist order, items and stock changes in one PostgreSQL transaction.
-    // The database RPC rolls back every change if any product is unavailable.
-    const { data: atomicResult, error: atomicError } = await supabase.rpc('create_order_atomic', {
-      p_order: {
-        id: orderId,
-        customer_name: name,
-        phone,
-        address,
-        pincode,
-        client_ip: clientIp,
-        payment_method: method,
-        payment_status: 'PENDING',
-        total_amount: serverTotal,
-        advance_upi_amount: serverAdvanceUpi,
-        cod_remaining_amount: serverCodRemaining,
-        upi_utr: serverAdvanceUpi > 0 ? utr : null,
-        order_status: initialStatus
-      },
-      p_items: verifiedItems.map((i) => ({ ...i, order_id: orderId }))
-    });
+    // Persist order, items and stock changes in one PostgreSQL function call.
+    // The function runs in a single transaction and rolls back if any product is short.
+    const pOrder = {
+      id: orderId,
+      customer_name: name,
+      phone,
+      address,
+      pincode,
+      client_ip: clientIp,
+      payment_method: method,
+      payment_status: 'PENDING',
+      total_amount: serverTotal,
+      advance_upi_amount: serverAdvanceUpi,
+      cod_remaining_amount: serverCodRemaining,
+      upi_utr: serverAdvanceUpi > 0 ? utr : null,
+      order_status: initialStatus
+    };
+    const pItems = verifiedItems.map((i) => ({ ...i, order_id: orderId }));
 
-    if (atomicError) {
+    try {
+      const { rows } = await db.query(
+        'SELECT public.vastrylo_create_order_atomic($1::jsonb, $2::jsonb) AS ok',
+        [JSON.stringify(pOrder), JSON.stringify(pItems)]
+      );
+      if (rows[0]?.ok !== true) throw new Error('Atomic order transaction did not confirm success.');
+    } catch (atomicError) {
       if (atomicError.code === '23505') {
         return { statusCode: 409, headers, body: JSON.stringify({ error: 'This UPI UTR number has already been used for another order.' }) };
       }
@@ -205,7 +205,6 @@ exports.handler = async (event) => {
       }
       throw atomicError;
     }
-    if (atomicResult !== true) throw new Error('Atomic order transaction did not confirm success.');
 
     return {
       statusCode: 200,
@@ -225,5 +224,7 @@ exports.handler = async (event) => {
   } catch (err) {
     console.error('Order Processing Error:', err);
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Unable to process order right now. Please try again.' }) };
+  } finally {
+    try { await db.end(); } catch (e) { /* connection may not have opened */ }
   }
 };

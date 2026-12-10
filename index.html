@@ -21,8 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="neon-client.js"></script>
   <style>
 
     :root {
@@ -616,14 +616,16 @@
     const TURNSTILE_SITE_KEY = cfg.TURNSTILE_SITE_KEY || '';
 
     const isLiveBackend = Boolean(
-      cfg.SUPABASE_URL &&
-      cfg.SUPABASE_ANON_KEY &&
-      cfg.SUPABASE_URL.startsWith('https://') &&
-      !cfg.SUPABASE_URL.includes('PASTE_YOUR')
+      cfg.NEON_DATA_API_URL &&
+      cfg.NEON_AUTH_URL &&
+      cfg.NEON_DATA_API_URL.startsWith('https://') &&
+      cfg.NEON_AUTH_URL.startsWith('https://') &&
+      !cfg.NEON_DATA_API_URL.includes('PASTE_YOUR')
     );
 
+    // supabaseClient is kept as the variable name; it now points to the Neon client
     const supabaseClient = isLiveBackend
-      ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+      ? window.createNeonClient(cfg)
       : null;
 
     // Dynamically load Cloudflare Turnstile if configured
@@ -697,15 +699,15 @@
       const banner = document.getElementById('modeBanner');
       if (isLiveBackend) {
         banner.className = 'mode-banner live';
-        banner.textContent = 'Live Production Mode: Hardened Supabase Backend & Serverless Partial-COD Active.';
+        banner.textContent = 'Live Mode: Neon database and serverless partial-COD active.';
         const [{ data: pData }, { data: sData }] = await Promise.all([
-          supabaseClient.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false }),
-          supabaseClient.from('shops').select('*').eq('is_active', true).order('created_at', { ascending: false })
+          supabaseClient.from('vastrylo_products').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+          supabaseClient.from('vastrylo_shops').select('*').eq('is_active', true).order('created_at', { ascending: false })
         ]);
         products = pData || [];
         shops = sData || [];
       } else {
-        banner.textContent = 'Preview Mode: Edit config.js with your Supabase Keys & UPI ID to go live.';
+        banner.textContent = 'Preview Mode: Edit config.js with your Neon URLs & UPI ID to go live.';
         products = JSON.parse(localStorage.getItem('sv_demo_products') || 'null') || DEMO_PRODUCTS;
         shops = JSON.parse(localStorage.getItem('sv_demo_shops') || 'null') || DEMO_SHOPS;
       }
@@ -989,11 +991,11 @@
       document.getElementById('adminModal').classList.add('open');
       const hint = document.getElementById('adminLoginHint');
       if (isLiveBackend) {
-        hint.textContent = 'Sign in with your Supabase Admin email and password.';
+        hint.textContent = 'Sign in with your admin email and password.';
         const { data } = await supabaseClient.auth.getSession();
         if (data.session) showAdminDashboard(data.session.user.email);
       } else {
-        hint.textContent = 'Preview Mode: any email and password opens a demo panel stored only on this device. Connect Supabase to enable real admin sign-in.';
+        hint.textContent = 'Preview Mode: any email and password opens a demo panel stored only on this device. Connect the database to enable real admin sign-in.';
       }
     }
 
@@ -1041,10 +1043,10 @@
           { data: cData },
           { data: secData }
         ] = await Promise.all([
-          supabaseClient.from('orders').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('order_items').select('*'),
-          supabaseClient.from('clients').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('product_secrets').select('*')
+          supabaseClient.from('vastrylo_orders').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('vastrylo_order_items').select('*'),
+          supabaseClient.from('vastrylo_clients').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('vastrylo_product_secrets').select('*')
         ]);
 
         secretLinksMap = {};
@@ -1129,7 +1131,7 @@
     async function updateOrderStatus(orderId, newStatus) {
       if (isLiveBackend) {
         const payStatus = newStatus === 'ACCEPTED' || newStatus === 'SHIPPED' ? 'VERIFIED' : 'PENDING';
-        const { error } = await supabaseClient.from('orders').update({ order_status: newStatus, payment_status: payStatus }).eq('id', orderId);
+        const { error } = await supabaseClient.from('vastrylo_orders').update({ order_status: newStatus, payment_status: payStatus }).eq('id', orderId);
         if (error) return showToast('Error: ' + error.message);
       } else {
         const o = demoOrders.find(x => x.id === orderId);
@@ -1158,10 +1160,10 @@
       };
 
       if (isLiveBackend) {
-        const { data, error } = await supabaseClient.from('products').insert([newProd]).select();
+        const { data, error } = await supabaseClient.from('vastrylo_products').insert([newProd]).select();
         if (error) return showToast('Error: ' + error.message);
         const created = data[0];
-        await supabaseClient.from('product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
+        await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
         products.unshift(created);
         secretLinksMap[created.id] = secretUrl;
       } else {
@@ -1180,7 +1182,7 @@
 
     async function deleteProduct(id) {
       if (isLiveBackend) {
-        const { error } = await supabaseClient.from('products').delete().eq('id', id);
+        const { error } = await supabaseClient.from('vastrylo_products').delete().eq('id', id);
         if (error) return showToast('Error: ' + error.message);
       }
       products = products.filter(p => p.id !== id);
@@ -1197,7 +1199,7 @@
         category: document.getElementById('newShopCat').value.trim()
       };
       if (isLiveBackend) {
-        const { data, error } = await supabaseClient.from('shops').insert([s]).select();
+        const { data, error } = await supabaseClient.from('vastrylo_shops').insert([s]).select();
         if (error) return showToast('Error: ' + error.message);
         shops.unshift(data[0]);
       } else {
@@ -1219,7 +1221,7 @@
         city: document.getElementById('newClientCity').value.trim()
       };
       if (isLiveBackend) {
-        const { error } = await supabaseClient.from('clients').insert([c]);
+        const { error } = await supabaseClient.from('vastrylo_clients').insert([c]);
         if (error) return showToast('Error: ' + error.message);
       } else {
         clients.unshift(c);

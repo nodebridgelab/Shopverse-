@@ -1,9 +1,9 @@
 {
   "name": "vastrylo-storefront",
-  "version": "2.1.1",
-  "description": "Vastrylo Hardened Production E-Commerce & Partial-COD Platform",
+  "version": "3.0.0",
+  "description": "Vastrylo storefront with Neon Postgres and partial-COD ordering",
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
+    "pg": "^8.13.1"
   },
   "engines": {
     "node": ">=18"

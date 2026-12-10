@@ -1,14 +1,16 @@
 // ============================================================
 // VASTRYLO STOREFRONT CONFIGURATION (NO CODING REQUIRED!)
 // ============================================================
-// Step 1: Open Supabase Dashboard -> Project Settings -> API
-// Step 2: Paste your "Project URL" and "anon public" key below
-// Step 3: Paste your UPI ID where you want to receive Advance Profit
-// Optional: Paste your Cloudflare Turnstile Site Key for bot protection
+// These are PUBLIC values. Never put the database connection string
+// or any secret in this file. The secret goes only in Netlify env vars.
+//
+// NEON_DATA_API_URL: Neon Console -> Data API -> URL
+// NEON_AUTH_URL:     Neon Console -> Auth -> Base URL
+// UPI_ID:            the UPI ID where advance bookings are received
 
 window.SHOPVERSE_CONFIG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_ANON_KEY_HERE",
+  NEON_DATA_API_URL: "https://ep-rough-fog-biempv4m.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1",
+  NEON_AUTH_URL: "https://ep-rough-fog-biempv4m.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth",
   UPI_ID: "yourname@upi",
   UPI_NAME: "Vastrylo",
   TURNSTILE_SITE_KEY: "" // Optional: paste Cloudflare Turnstile site key when ready
