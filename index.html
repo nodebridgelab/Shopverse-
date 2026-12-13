@@ -584,7 +584,7 @@
             <div id="liveTotalPreview" style="padding:10px; border-radius:10px; background:rgba(16,185,129,0.12); color:#6ee7b7; font-size:0.85rem; font-weight:700; display:flex; align-items:center;">
               Customer Price: ₹0
             </div>
-            <input type="url" id="newProdSecretUrl" placeholder="Supplier URL" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
+            <input type="url" id="newProdSecretUrl" placeholder="Supplier link (optional, private)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
             <input type="text" id="newProdDesc" placeholder="Short product description for customers" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Product & Save Secret Link</button>
           </form>
@@ -1269,10 +1269,12 @@
       const codAmount = parseInt(document.getElementById('newProdCost').value, 10);
       const advanceUpi = parseInt(document.getElementById('newProdProfit').value, 10);
       const secretUrl = document.getElementById('newProdSecretUrl').value.trim();
+      const category = document.getElementById('newProdCat').value;
+      if (!['Men', 'Women', 'Kids'].includes(category)) return showToast('Please choose Men, Women or Kids');
 
       const newProd = {
         name: document.getElementById('newProdName').value.trim(),
-        category: document.getElementById('newProdCat').value,
+        category,
         mrp: parseInt(document.getElementById('newProdMrp').value, 10),
         cod_amount: codAmount,
         advance_upi: advanceUpi,
@@ -1285,7 +1287,7 @@
         const { data, error } = await supabaseClient.from('vastrylo_products').insert([newProd]).select();
         if (error) return showToast('Error: ' + error.message);
         const created = data[0];
-        await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
+        if (secretUrl) await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
         products.unshift(created);
         secretLinksMap[created.id] = secretUrl;
       } else {
