@@ -66,6 +66,21 @@
           return { data: null, error: { message: 'Could not reach sign-in service' } };
         }
       },
+      async signUpWithPassword({ email, password, name }) {
+        try {
+          const res = await authFetch('/sign-up/email', {
+            method: 'POST',
+            body: JSON.stringify({ email, password, name: name || email.split('@')[0] })
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || !body.user) {
+            return { data: null, error: { message: body.message || 'Could not create account' } };
+          }
+          return { data: { user: { email, id: body.user.id } }, error: null };
+        } catch (e) {
+          return { data: null, error: { message: 'Could not reach sign-up service' } };
+        }
+      },
       async getSession() {
         if (!memorySession) return { data: { session: null }, error: null };
         try {

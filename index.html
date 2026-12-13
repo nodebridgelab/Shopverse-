@@ -549,6 +549,24 @@
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin Panel</button>
         </form>
+        <p style="margin-top:14px; font-size:0.88rem;"><a href="#" onclick="toggleAdminSignup(event)">First time? Create the admin account</a></p>
+        <div id="adminSignupBox" style="display:none; margin-top:12px;">
+          <form onsubmit="handleAdminSignup(event)">
+            <div class="form-group">
+              <label>Admin Email</label>
+              <input type="email" id="signupEmail" required placeholder="admin email" />
+            </div>
+            <div class="form-group">
+              <label>New password (min 8 characters)</label>
+              <input type="password" id="signupPassword" required minlength="8" placeholder="Create a password" />
+            </div>
+            <div class="form-group">
+              <label>Confirm password</label>
+              <input type="password" id="signupConfirm" required minlength="8" placeholder="Type it again" />
+            </div>
+            <button type="submit" class="btn btn-success" style="width:100%;">Create account</button>
+          </form>
+        </div>
       </div>
 
       <div id="adminDashboard" style="display:none;">
@@ -1119,6 +1137,25 @@
       } else {
         hint.textContent = 'Preview Mode: any email and password opens a demo panel stored only on this device. Connect the database to enable real admin sign-in.';
       }
+    }
+
+    function toggleAdminSignup(e) {
+      e.preventDefault();
+      const box = document.getElementById('adminSignupBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function handleAdminSignup(e) {
+      e.preventDefault();
+      if (!isLiveBackend) return showToast('Connect the database to create an account.');
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('signupConfirm').value;
+      if (password !== confirm) return showToast('Passwords do not match.');
+      const { error } = await supabaseClient.auth.signUpWithPassword({ email, password });
+      if (error) return showToast('Could not create account: ' + error.message);
+      document.getElementById('adminSignupBox').style.display = 'none';
+      showToast('Account created. Now sign in with this email and password.');
     }
 
     async function handleAdminLogin(e) {
