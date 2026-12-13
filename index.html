@@ -187,6 +187,43 @@
     .mrp { font-size: 0.9rem; color: var(--muted); text-decoration: line-through; }
     .card .btn { padding: 9px 16px; font-size: 0.88rem; }
 
+    /* ---------- Product photos, sizes, out of stock, product popup ---------- */
+    .product-art { width: 100%; border: 0; padding: 0; cursor: pointer; font: inherit; text-align: left; display: block; }
+    .product-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    .card:hover .product-art img { transform: scale(1.04); }
+    .product-art .tag, .product-art .off-tag, .product-art .sold-tag { z-index: 1; }
+    .sold-tag { position: absolute; top: 12px; left: 12px; background: var(--text); color: #FFFDF8; font-size: 0.78rem; font-weight: 600; padding: 4px 10px; z-index: 1; }
+    .card.is-sold .product-art img { filter: grayscale(0.7); opacity: 0.6; }
+    .card.is-sold h3, .card.is-sold p, .card.is-sold .price { color: var(--muted); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .pm { position: fixed; inset: 0; z-index: 1100; display: none; align-items: flex-end; justify-content: center; background: rgba(20, 24, 22, 0.55); }
+    .pm.open { display: flex; }
+    .pm-box { position: relative; width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; background: var(--surface); border-radius: 14px 14px 0 0; padding: 18px 18px 22px; transform: translateY(100%); transition: transform .45s cubic-bezier(.22,1,.36,1); }
+    .pm.open .pm-box { transform: none; }
+    .pm-close { position: absolute; top: 12px; right: 12px; z-index: 2; background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+    .pm-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 4px; }
+    .pm-gallery::-webkit-scrollbar { display: none; }
+    .pm-gallery > * { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: start; background: var(--surface-2); }
+    .pm-empty { display: grid; place-items: center; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 4rem; color: rgba(15,77,58,0.28); }
+    .pm-dots { display: flex; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+    .pm-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--primary); background: transparent; padding: 0; cursor: pointer; }
+    .pm-dot.on { background: var(--primary); }
+    .pm-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 600; margin-top: 10px; }
+    .pm-price { font-weight: 700; margin: 4px 0; }
+    .pm-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+    .pm-label { font-size: 0.85rem; font-weight: 600; margin: 14px 0 8px; }
+    .pm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pm-chip { min-width: 52px; height: 42px; padding: 0 12px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s, transform .15s; }
+    .pm-chip:hover:not(:disabled) { border-color: var(--primary); }
+    .pm-chip:active:not(:disabled) { transform: scale(.96); }
+    .pm-chip.on { background: var(--primary); color: #FFFDF8; border-color: var(--primary); }
+    .pm-chip:disabled { color: var(--muted); text-decoration: line-through; opacity: .6; cursor: not-allowed; }
+    .pm-chart-toggle { background: none; border: 0; padding: 0; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-top: 12px; }
+    .pm-chart { margin-top: 10px; overflow-x: auto; }
+    .pm-chart table { font-size: 0.85rem; }
+    .pm-add { width: 100%; margin-top: 16px; height: 50px; }
+    .admin-hint { grid-column: 1/-1; color: #94a3b8; font-size: 0.8rem; margin: -4px 0 0; }
+
     /* ---------- Micro-interactions ---------- */
     .btn:hover { transform: translateY(-1px); }
     .btn:active { transform: scale(0.97); }
@@ -604,6 +641,14 @@
             </div>
             <input type="url" id="newProdSecretUrl" placeholder="Supplier link (optional, private)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
             <input type="text" id="newProdDesc" placeholder="Short product description for customers" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="newProdStock" placeholder="Stock (for products without sizes)" min="0" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="text" id="newProdSizes" placeholder="Sizes and stock, e.g. S:5, M:10, L:0 (leave empty if no sizes)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <textarea id="newProdSizeChart" rows="4" placeholder="Size chart (optional). First line = headers. Example:&#10;Size | Chest | Length&#10;S | 38 | 27&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea>
+            <label style="grid-column:1/-1; color:#cbd5e1; font-size:0.85rem;">Product photos (at least 3: front, back, side, detail). You can select more.
+              <input type="file" id="newProdFiles" accept="image/jpeg,image/png,image/webp" multiple style="display:block; margin-top:6px; color:#cbd5e1;" />
+            </label>
+            <textarea id="newProdImageLinks" rows="2" placeholder="Or paste photo links, one per line (counts toward the 3)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea>
+            <p class="admin-hint">Each photo under 4 MB. Customers only see sizes that are in stock. Out-of-stock products show a label.</p>
             <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Product & Save Secret Link</button>
           </form>
           <div id="adminProductsList" class="admin-list"></div>
@@ -693,7 +738,9 @@
     let orderAddressMap = new Map(); // Safe lookup map for Copy Address (prevents inline JS escaping bugs)
     let clients = JSON.parse(localStorage.getItem('sv_demo_clients') || '[]');
     let demoOrders = JSON.parse(localStorage.getItem('sv_demo_orders') || '[]');
-    let cart = JSON.parse(localStorage.getItem('sv_cart') || '[]');
+    let cart = (JSON.parse(localStorage.getItem('sv_cart') || '[]') || []).map(i => ({
+      ...i, size: i.size || '', key: i.key || (i.id + '|' + (i.size || ''))
+    }));
     let activeCategory = 'All';
 
     const ICONS = {
@@ -817,15 +864,28 @@
         const discount = Math.max(0, Math.round(((mrp - p.price) / mrp) * 100));
         const adv = Number(p.advance_upi || 0);
         const cod = Number(p.cod_amount || p.price);
+        const imgs = Array.isArray(p.images) ? p.images : [];
+        const soldOut = totalStockOf(p) <= 0;
+        const hasSizes = sizeListOf(p).length > 0;
+        const id = esc(p.id);
+        const cover = imgs[0]
+          ? `<img src="${esc(imgs[0])}" alt="${esc(p.name)}" loading="lazy" />`
+          : `<span class="art-mark" aria-hidden="true">V</span>`;
+        const action = soldOut
+          ? `<button class="btn btn-ghost" disabled>Out of stock</button>`
+          : hasSizes
+            ? `<button class="btn btn-primary" onclick="openProduct('${id}')">Choose size</button>`
+            : `<button class="btn btn-primary" data-add-id="${id}" onclick="addToCart('${id}', '')">Add to Cart</button>`;
         return `
-        <article class="card" style="transition-delay:${Math.min(idx * 55, 300)}ms">
-          <div class="product-art">
-            <span class="tag">${SecurityGuard.escapeHTML(p.category)}</span>
-            ${discount > 0 ? `<span class="off-tag">${discount}% OFF</span>` : ''}
-            <span class="art-mark" aria-hidden="true">V</span>
-          </div>
-          <h3>${SecurityGuard.escapeHTML(p.name)}</h3>
-          <p>${SecurityGuard.escapeHTML(p.description || '')}</p>
+        <article class="card${soldOut ? ' is-sold' : ''}" style="transition-delay:${Math.min(idx * 55, 300)}ms">
+          <button type="button" class="product-art" onclick="openProduct('${id}')" aria-label="View ${esc(p.name)}">
+            <span class="tag">${esc(p.category)}</span>
+            ${discount > 0 && !soldOut ? `<span class="off-tag">${discount}% OFF</span>` : ''}
+            ${soldOut ? `<span class="sold-tag">Out of stock</span>` : ''}
+            ${cover}
+          </button>
+          <h3>${esc(p.name)}</h3>
+          <p>${esc(p.description || '')}</p>
           <div class="split-pill">
             ${adv > 0 ? `Book with ₹${adv} UPI &bull; Pay ₹${cod.toLocaleString('en-IN')} COD` : `100% Cash on Delivery`}
           </div>
@@ -834,7 +894,7 @@
               <span class="price">₹${Number(p.price).toLocaleString('en-IN')}</span>
               ${mrp > p.price ? `<span class="mrp">₹${mrp.toLocaleString('en-IN')}</span>` : ''}
             </div>
-            <button class="btn btn-primary" data-add-id="${SecurityGuard.escapeHTML(p.id)}" onclick="addToCart('${SecurityGuard.escapeHTML(p.id)}')">Add to Cart</button>
+            ${action}
           </div>
         </article>`;
       }).join('');
@@ -869,8 +929,22 @@
       flashButton(btn, 'Added ✓');
     }
 
-    function removeFromCart(productId) {
-      cart = cart.filter(i => i.id !== productId);
+    // ---------- Product helpers: photos, sizes and stock ----------
+    const esc = (v) => SecurityGuard.escapeHTML(String(v == null ? '' : v));
+    const sizeListOf = (p) => (Array.isArray(p.sizes) ? p.sizes : []);
+    const totalStockOf = (p) => (sizeListOf(p).length
+      ? sizeListOf(p).reduce((sum, x) => sum + Number(x.stock || 0), 0)
+      : Number(p.stock || 0));
+    const stockForSize = (p, size) => {
+      const list = sizeListOf(p);
+      if (!list.length) return Number(p.stock || 0);
+      const hit = list.find(x => x.size === size);
+      return hit ? Number(hit.stock || 0) : 0;
+    };
+    const cartKeyOf = (id, size) => id + '|' + (size || '');
+
+    function removeFromCart(key) {
+      cart = cart.filter(i => i.key !== key);
       localStorage.setItem('sv_cart', JSON.stringify(cart));
       updateCartUI();
     }
@@ -918,13 +992,120 @@
       document.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
     })();
 
-    function addToCart(productId) {
+    // ---------- Product popup: photos, size choice, size chart ----------
+    let pmProductId = null;
+    let pmSelectedSize = '';
+
+    function openProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      pmProductId = id;
+      pmSelectedSize = '';
+      const imgs = Array.isArray(p.images) ? p.images : [];
+      const gallery = document.getElementById('pmGallery');
+      gallery.innerHTML = imgs.length
+        ? imgs.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} photo ${i + 1}" loading="lazy" />`).join('')
+        : '<div class="pm-empty" aria-hidden="true">V</div>';
+      gallery.scrollLeft = 0;
+      document.getElementById('pmDots').innerHTML = imgs.length > 1
+        ? imgs.map((_, i) => `<button type="button" class="pm-dot${i === 0 ? ' on' : ''}" aria-label="Photo ${i + 1}" onclick="pmGo(${i})"></button>`).join('')
+        : '';
+      gallery.onscroll = () => {
+        const idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
+        document.querySelectorAll('#pmDots .pm-dot').forEach((d, i) => d.classList.toggle('on', i === idx));
+      };
+      const mrp = Number(p.mrp || Math.round(p.price * 1.4));
+      document.getElementById('pmName').textContent = p.name;
+      document.getElementById('pmPrice').innerHTML = `₹${Number(p.price).toLocaleString('en-IN')}` +
+        (mrp > p.price ? ` <span class="mrp">₹${mrp.toLocaleString('en-IN')}</span>` : '');
+      document.getElementById('pmDesc').textContent = p.description || '';
+      renderPmSizes(p);
+      renderPmChart(p);
+      updatePmAdd(p);
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function closeProduct() {
+      document.getElementById('productModal').classList.remove('open');
+      pmProductId = null;
+    }
+
+    function pmGo(i) {
+      const gallery = document.getElementById('pmGallery');
+      gallery.scrollTo({ left: i * gallery.clientWidth, behavior: 'smooth' });
+    }
+
+    function renderPmSizes(p) {
+      const list = sizeListOf(p);
+      document.getElementById('pmSizeBlock').hidden = list.length === 0;
+      document.getElementById('pmChips').innerHTML = list.map(x => {
+        const out = Number(x.stock || 0) <= 0;
+        const on = x.size === pmSelectedSize;
+        return `<button type="button" class="pm-chip${on ? ' on' : ''}" ${out ? 'disabled' : ''} onclick="pmPick('${esc(x.size)}')">${esc(x.size)}</button>`;
+      }).join('');
+    }
+
+    function pmPick(size) {
+      const p = products.find(x => x.id === pmProductId);
+      if (!p) return;
+      pmSelectedSize = size;
+      renderPmSizes(p);
+      updatePmAdd(p);
+    }
+
+    function renderPmChart(p) {
+      const chart = p.size_chart && Array.isArray(p.size_chart.headers) ? p.size_chart : null;
+      const toggle = document.getElementById('pmChartToggle');
+      const box = document.getElementById('pmChart');
+      toggle.hidden = !chart;
+      box.hidden = true;
+      toggle.textContent = 'Size chart';
+      if (!chart) { box.innerHTML = ''; return; }
+      const head = `<tr>${chart.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+      const rows = (chart.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+      box.innerHTML = `<table>${head}${rows}</table><p class="meta" style="margin-top:8px; font-size:0.8rem;">Measurements in inches. Fabrics can stretch slightly.</p>`;
+    }
+
+    function togglePmChart() {
+      const box = document.getElementById('pmChart');
+      box.hidden = !box.hidden;
+      document.getElementById('pmChartToggle').textContent = box.hidden ? 'Size chart' : 'Hide size chart';
+    }
+
+    function updatePmAdd(p) {
+      const btn = document.getElementById('pmAdd');
+      const hasSizes = sizeListOf(p).length > 0;
+      if (totalStockOf(p) <= 0) { btn.disabled = true; btn.textContent = 'Out of stock'; return; }
+      if (hasSizes && !pmSelectedSize) { btn.disabled = true; btn.textContent = 'Select a size'; return; }
+      if (hasSizes && stockForSize(p, pmSelectedSize) <= 0) { btn.disabled = true; btn.textContent = 'This size is out of stock'; return; }
+      btn.disabled = false;
+      btn.textContent = 'Add to Cart';
+    }
+
+    function pmAddToCart() {
+      if (!pmProductId) return;
+      const id = pmProductId;
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      addToCart(id, pmSelectedSize);
+      if (stockForSize(p, pmSelectedSize) > 0) closeProduct();
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProduct(); });
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'productModal') closeProduct();
+    });
+
+    function addToCart(productId, size = '') {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
-      const existing = cart.find(i => i.id === productId);
+      const key = cartKeyOf(productId, size);
+      const existing = cart.find(i => i.key === key);
+      const inCart = existing ? existing.qty : 0;
+      if (stockForSize(prod, size) <= inCart) return showToast('Sorry, this size is out of stock');
       if (existing) existing.qty += 1;
       else cart.push({
-        id: prod.id, name: prod.name, price: Number(prod.price),
+        key, id: prod.id, name: prod.name, size: size || '', price: Number(prod.price),
         advance_upi: Number(prod.advance_upi || 0),
         cod_amount: Number(prod.cod_amount || prod.price),
         qty: 1
@@ -932,14 +1113,16 @@
       localStorage.setItem('sv_cart', JSON.stringify(cart));
       updateCartUI(true);
       flashAddButton(productId);
-      showToast(`Added "${prod.name}" to cart`);
+      showToast(`Added "${prod.name}"${size ? ' (' + size + ')' : ''} to cart`);
     }
 
-    function changeQty(productId, delta) {
-      const item = cart.find(i => i.id === productId);
+    function changeQty(key, delta) {
+      const item = cart.find(i => i.key === key);
       if (!item) return;
+      const prod = products.find(p => p.id === item.id);
+      if (delta > 0 && prod && item.qty >= stockForSize(prod, item.size)) return showToast('No more stock for this size');
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== productId);
+      if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
       localStorage.setItem('sv_cart', JSON.stringify(cart));
       updateCartUI();
     }
@@ -969,17 +1152,17 @@
         listEl.innerHTML = cart.map(i => `
           <div class="cart-item">
             <div>
-              <div style="font-weight:700; font-size:0.95rem;">${SecurityGuard.escapeHTML(i.name)}</div>
+              <div style="font-weight:700; font-size:0.95rem;">${SecurityGuard.escapeHTML(i.name)}${i.size ? ` <span style="font-weight:500; color:var(--muted);">· Size ${SecurityGuard.escapeHTML(i.size)}</span>` : ''}</div>
               <div style="font-size:0.8rem; color:var(--muted);">
                 ₹${i.price} (UPI ₹${i.advance_upi} + COD ₹${i.cod_amount})
               </div>
             </div>
             <div class="qty-controls">
-              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.id)}', -1)">-</button>
+              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.key)}', -1)">-</button>
               <span>${i.qty}</span>
-              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.id)}', 1)">+</button>
+              <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.key)}', 1)">+</button>
             </div>
-            <button class="btn hold-remove" data-id="${SecurityGuard.escapeHTML(i.id)}" aria-label="Hold to remove ${SecurityGuard.escapeHTML(i.name)} from cart">
+            <button class="btn hold-remove" data-id="${SecurityGuard.escapeHTML(i.key)}" aria-label="Hold to remove ${SecurityGuard.escapeHTML(i.name)} from cart">
               <span>Hold to remove</span>
               <i class="hold-fill" aria-hidden="true"></i>
             </button>
@@ -1063,7 +1246,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              items: cart.map(i => ({ product_id: i.id, quantity: i.qty })),
+              items: cart.map(i => ({ product_id: i.id, size: i.size || '', quantity: i.qty })),
               customer,
               upiUtr,
               honeypot,
@@ -1083,7 +1266,7 @@
             total_amount: totalAmt, advance_upi_amount: totalAdv, cod_remaining_amount: totalCod,
             upi_utr: upiUtr || null, payment_method: totalAdv > 0 ? 'PARTIAL_COD' : 'COD',
             order_status: orderStatus,
-            items: cart.map(i => ({ product_id: i.id, product_name: i.name, quantity: i.qty }))
+            items: cart.map(i => ({ product_id: i.id, product_name: i.name, size: i.size || '', quantity: i.qty }))
           });
           localStorage.setItem('sv_demo_orders', JSON.stringify(demoOrders));
           showOrderSuccess({
@@ -1303,42 +1486,107 @@
 
     async function addProduct(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
       const codAmount = parseInt(document.getElementById('newProdCost').value, 10);
       const advanceUpi = parseInt(document.getElementById('newProdProfit').value, 10);
       const secretUrl = document.getElementById('newProdSecretUrl').value.trim();
       const category = document.getElementById('newProdCat').value;
       if (!['Men', 'Women', 'Kids'].includes(category)) return showToast('Please choose Men, Women or Kids');
 
-      const newProd = {
-        name: document.getElementById('newProdName').value.trim(),
-        category,
-        mrp: parseInt(document.getElementById('newProdMrp').value, 10),
-        cod_amount: codAmount,
-        advance_upi: advanceUpi,
-        price: codAmount + advanceUpi,
-        description: document.getElementById('newProdDesc').value.trim(),
-        icon: 'box'
-      };
+      const files = Array.from(document.getElementById('newProdFiles').files || []);
+      const links = document.getElementById('newProdImageLinks').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (files.length + links.length < 3) return showToast('Add at least 3 photos (upload files or paste links)');
 
-      if (isLiveBackend) {
-        const { data, error } = await supabaseClient.from('vastrylo_products').insert([newProd]).select();
-        if (error) return showToast('Error: ' + error.message);
-        const created = data[0];
-        if (secretUrl) await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
-        products.unshift(created);
-        secretLinksMap[created.id] = secretUrl;
-      } else {
-        newProd.id = 'p_' + Date.now();
-        products.unshift(newProd);
-        secretLinksMap[newProd.id] = secretUrl;
-        localStorage.setItem('sv_demo_products', JSON.stringify(products));
-        localStorage.setItem('sv_demo_secrets', JSON.stringify(secretLinksMap));
+      const sizes = parseSizes(document.getElementById('newProdSizes').value);
+      const sizeChart = parseSizeChart(document.getElementById('newProdSizeChart').value);
+      const stockInput = parseInt(document.getElementById('newProdStock').value, 10) || 0;
+      const stock = sizes.length ? sizes.reduce((sum, x) => sum + x.stock, 0) : stockInput;
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const uploaded = [];
+        for (const f of files) {
+          uploaded.push(isLiveBackend ? await uploadProductImage(f) : await fileToDataUrl(f));
+        }
+        const newProd = {
+          name: document.getElementById('newProdName').value.trim(),
+          category,
+          mrp: parseInt(document.getElementById('newProdMrp').value, 10),
+          cod_amount: codAmount,
+          advance_upi: advanceUpi,
+          price: codAmount + advanceUpi,
+          description: document.getElementById('newProdDesc').value.trim(),
+          icon: 'box',
+          images: [...uploaded, ...links],
+          sizes,
+          size_chart: sizeChart,
+          stock
+        };
+
+        if (isLiveBackend) {
+          const { data, error } = await supabaseClient.from('vastrylo_products').insert([newProd]).select();
+          if (error) return showToast('Error: ' + error.message);
+          const created = data[0];
+          if (secretUrl) await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: created.id, supplier_url: secretUrl }]);
+          products.unshift(created);
+          secretLinksMap[created.id] = secretUrl;
+        } else {
+          newProd.id = 'p_' + Date.now();
+          products.unshift(newProd);
+          secretLinksMap[newProd.id] = secretUrl;
+          localStorage.setItem('sv_demo_products', JSON.stringify(products));
+          localStorage.setItem('sv_demo_secrets', JSON.stringify(secretLinksMap));
+        }
+        e.target.reset();
+        updateLiveTotalPreview();
+        renderProducts();
+        refreshAdminLists();
+        showToast('Product saved with photos and sizes!');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Add Product & Save Secret Link';
       }
-      e.target.reset();
-      updateLiveTotalPreview();
-      renderProducts();
-      refreshAdminLists();
-      showToast('Product & secret supplier link saved!');
+    }
+
+    function parseSizes(text) {
+      return String(text || '').split(',').map(part => {
+        const [size, stock] = part.split(':').map(x => (x || '').trim());
+        return { size: (size || '').toUpperCase(), stock: Math.max(0, parseInt(stock, 10) || 0) };
+      }).filter(x => x.size);
+    }
+
+    function parseSizeChart(text) {
+      const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return null;
+      const cells = l => l.split('|').map(c => c.trim());
+      return { headers: cells(lines[0]), rows: lines.slice(1).map(cells) };
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('Could not read the photo'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function uploadProductImage(file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Only JPG, PNG or WEBP photos');
+      if (file.size > 4 * 1024 * 1024) throw new Error('Each photo must be under 4 MB');
+      const token = await supabaseClient.auth.getAccessToken();
+      if (!token) throw new Error('Please sign in as admin again');
+      const res = await fetch('/.netlify/functions/upload-image', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type, 'Authorization': 'Bearer ' + token },
+        body: file
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Upload failed');
+      return body.url;
     }
 
     async function deleteProduct(id) {
@@ -1396,5 +1644,23 @@
     initApp();
   </script>
   <script src="cookie-consent.js" defer></script>
+
+  <div id="productModal" class="pm" role="presentation">
+    <div class="pm-box" role="dialog" aria-modal="true" aria-labelledby="pmName">
+      <button type="button" class="pm-close" onclick="closeProduct()">Close</button>
+      <div id="pmGallery" class="pm-gallery"></div>
+      <div id="pmDots" class="pm-dots"></div>
+      <h3 id="pmName" class="pm-name"></h3>
+      <p id="pmPrice" class="pm-price"></p>
+      <p id="pmDesc" class="pm-desc"></p>
+      <div id="pmSizeBlock">
+        <p class="pm-label">Choose your size</p>
+        <div id="pmChips" class="pm-chips"></div>
+      </div>
+      <button type="button" id="pmChartToggle" class="pm-chart-toggle" onclick="togglePmChart()" hidden>Size chart</button>
+      <div id="pmChart" class="pm-chart" hidden></div>
+      <button type="button" id="pmAdd" class="btn btn-primary pm-add" onclick="pmAddToCart()">Add to Cart</button>
+    </div>
+  </div>
 </body>
 </html>

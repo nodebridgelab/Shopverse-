@@ -118,7 +118,7 @@ exports.handler = async (event) => {
     // 4. Fetch real prices & split from the database (NEVER trust browser prices)
     const productIds = [...new Set(items.map((i) => String(i.product_id)))];
     const { rows: dbProducts } = await db.query(
-      `SELECT id, name, price, cod_amount, advance_upi, stock
+      `SELECT id, name, price, cod_amount, advance_upi, stock, sizes
          FROM public.vastrylo_products
         WHERE id = ANY($1::uuid[]) AND is_active = true`,
       [productIds]
@@ -136,7 +136,15 @@ exports.handler = async (event) => {
     for (const item of items) {
       const qty = parseInt(item.quantity, 10);
       const dbProd = dbProducts.find((p) => p.id === item.product_id);
-      if (!dbProd || isNaN(qty) || qty < 1 || qty > 10 || qty > dbProd.stock) {
+      const sizeList = Array.isArray(dbProd?.sizes) ? dbProd.sizes : [];
+      const size = sizeList.length ? String(item.size || '').toUpperCase() : '';
+      if (sizeList.length && !sizeList.some((x) => x.size === size)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Please choose a valid size.' }) };
+      }
+      const available = sizeList.length
+        ? Number((sizeList.find((x) => x.size === size) || {}).stock || 0)
+        : Number(dbProd?.stock || 0);
+      if (!dbProd || isNaN(qty) || qty < 1 || qty > 10 || qty > available) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid quantity or item out of stock.' }) };
       }
       const adv = Number(dbProd.advance_upi || 0);
@@ -150,6 +158,7 @@ exports.handler = async (event) => {
       verifiedItems.push({
         product_id: dbProd.id,
         product_name: dbProd.name,
+        size,
         quantity: qty,
         unit_price: unitTotal,
         unit_advance_upi: adv,

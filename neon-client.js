@@ -49,6 +49,7 @@
     }
 
     const auth = {
+      async getAccessToken() { return getAccessToken(); },
       async signInWithPassword({ email, password }) {
         try {
           const res = await authFetch('/sign-in/email', {
