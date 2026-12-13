@@ -78,7 +78,7 @@
       border: 1px solid transparent; border-radius: 2px; padding: 12px 22px;
       font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      text-decoration: none; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+      text-decoration: none; transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.2s cubic-bezier(.22,1,.36,1);
     }
     .btn-primary { background: var(--primary); color: #FFFDF8; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -186,6 +186,21 @@
     .mrp { font-size: 0.9rem; color: var(--muted); text-decoration: line-through; }
     .card .btn { padding: 9px 16px; font-size: 0.88rem; }
 
+    /* ---------- Micro-interactions ---------- */
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn.is-flash, .btn.is-flash:hover { background: var(--gold); border-color: var(--gold); color: #FFFDF8; transform: none; }
+    .btn:focus-visible, .hold-remove:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .art-mark { transition: transform 0.6s cubic-bezier(.22,1,.36,1); }
+    .card:hover .art-mark { transform: scale(1.08); }
+    .hold-remove {
+      position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none;
+      border-color: var(--danger); color: var(--danger); background: var(--surface); padding: 8px 12px; font-size: 0.8rem;
+    }
+    .hold-remove .hold-fill { position: absolute; inset: 0; background: var(--danger); transform: scaleX(0); transform-origin: left center; }
+    .hold-remove span { position: relative; z-index: 1; }
+    .hold-remove.removing { background: var(--danger); color: #FFFDF8; }
+
     .skeleton { height: 360px; background: var(--surface-2); }
     .grid > p { color: var(--muted); }
 
@@ -278,7 +293,13 @@
       .doors { grid-template-columns: 1fr; }
       .door { border-right: 0; border-bottom: 1px solid var(--border); padding: 20px 4px; }
       .door:last-child { border-bottom: 0; }
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 28px 14px; }
+      .grid {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px;
+        margin: 0 -16px 60px; padding: 4px 16px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      .grid::-webkit-scrollbar { display: none; }
+      .grid > .card { flex: 0 0 72%; scroll-snap-align: start; }
+      .grid > p { flex: 1 1 100%; }
       .art-mark { font-size: 2.4rem; }
       .card-footer { flex-direction: column; align-items: stretch; }
       .card .btn { width: 100%; }
@@ -460,7 +481,7 @@
               </div>
               <div style="background:var(--bg); padding:8px 10px; border-radius:8px; font-family:monospace; font-size:0.88rem; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <span id="upiIdDisplay"></span>
-                <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.75rem;" onclick="copyUpiId()">Copy</button>
+                <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.75rem;" onclick="copyUpiId(this)">Copy</button>
               </div>
               <a id="upiDeepLink" href="#" class="btn btn-primary" style="width:100%; padding:8px; font-size:0.84rem; margin-bottom:10px;">
                 Open UPI App (GPay / PhonePe / Paytm)
@@ -774,15 +795,89 @@
               <span class="price">₹${Number(p.price).toLocaleString('en-IN')}</span>
               ${mrp > p.price ? `<span class="mrp">₹${mrp.toLocaleString('en-IN')}</span>` : ''}
             </div>
-            <button class="btn btn-primary" onclick="addToCart('${SecurityGuard.escapeHTML(p.id)}')">Add to Cart</button>
+            <button class="btn btn-primary" data-add-id="${SecurityGuard.escapeHTML(p.id)}" onclick="addToCart('${SecurityGuard.escapeHTML(p.id)}')">Add to Cart</button>
           </div>
         </article>`;
       }).join('');
 
       requestAnimationFrame(() => {
-        document.querySelectorAll('.card').forEach(c => c.classList.add('visible'));
+        const cards = document.querySelectorAll('.card');
+        if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.add('visible')); return; }
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.15 });
+        cards.forEach((c) => io.observe(c));
       });
     }
+
+    // ---------- Micro-interaction helpers ----------
+    function flashButton(el, text, ms = 1600) {
+      if (!el) return;
+      if (!el.dataset.label) el.dataset.label = el.textContent;
+      el.classList.add('is-flash');
+      el.textContent = text;
+      clearTimeout(el._flashTimer);
+      el._flashTimer = setTimeout(() => {
+        el.classList.remove('is-flash');
+        el.textContent = el.dataset.label;
+      }, ms);
+    }
+
+    function flashAddButton(productId) {
+      const btn = document.querySelector(`[data-add-id="${CSS.escape(productId)}"]`);
+      flashButton(btn, 'Added ✓');
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(i => i.id !== productId);
+      localStorage.setItem('sv_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    // Hold-to-remove: progress fills while pressed; the item is removed only when the hold completes
+    (function initHoldRemove() {
+      const HOLD_MS = 900;
+      let active = null, start = 0, raf = null;
+
+      function frame(now) {
+        if (!active) return;
+        const p = Math.min((now - start) / HOLD_MS, 1);
+        active.querySelector('.hold-fill').style.transform = `scaleX(${p})`;
+        if (p >= 1) {
+          const btn = active;
+          active = null; raf = null;
+          btn.classList.add('removing');
+          btn.querySelector('span').textContent = 'Removed';
+          setTimeout(() => removeFromCart(btn.dataset.id), 350);
+          return;
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      function press(btn) {
+        if (!btn || active) return;
+        active = btn; start = performance.now();
+        btn.querySelector('span').textContent = 'Keep holding...';
+        raf = requestAnimationFrame(frame);
+      }
+      function release() {
+        if (!active) return;
+        cancelAnimationFrame(raf);
+        active.querySelector('.hold-fill').style.transform = 'scaleX(0)';
+        active.querySelector('span').textContent = 'Hold to remove';
+        active = null; raf = null;
+      }
+      document.addEventListener('pointerdown', (e) => press(e.target.closest('.hold-remove')));
+      document.addEventListener('pointerup', release);
+      document.addEventListener('pointercancel', release);
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.hold-remove')) {
+          e.preventDefault(); press(e.target.closest('.hold-remove'));
+        }
+      });
+      document.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
+    })();
 
     function addToCart(productId) {
       const prod = products.find(p => p.id === productId);
@@ -797,6 +892,7 @@
       });
       localStorage.setItem('sv_cart', JSON.stringify(cart));
       updateCartUI(true);
+      flashAddButton(productId);
       showToast(`Added "${prod.name}" to cart`);
     }
 
@@ -844,6 +940,10 @@
               <span>${i.qty}</span>
               <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.id)}', 1)">+</button>
             </div>
+            <button class="btn hold-remove" data-id="${SecurityGuard.escapeHTML(i.id)}" aria-label="Hold to remove ${SecurityGuard.escapeHTML(i.name)} from cart">
+              <span>Hold to remove</span>
+              <i class="hold-fill" aria-hidden="true"></i>
+            </button>
           </div>
         `).join('');
       }
@@ -889,8 +989,9 @@
       document.getElementById('checkoutModal').classList.add('open');
     }
 
-    function copyUpiId() {
+    function copyUpiId(el) {
       copyText(UPI_ID, 'UPI ID copied!');
+      flashButton(el, 'Copied \u2713', 1400);
     }
 
     function closeModal(id) {
