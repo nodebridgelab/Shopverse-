@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.vastrylo.in/</loc></url>
-  <url><loc>https://www.vastrylo.in/about.html</loc></url>
-  <url><loc>https://www.vastrylo.in/contact.html</loc></url>
-  <url><loc>https://www.vastrylo.in/shipping.html</loc></url>
-  <url><loc>https://www.vastrylo.in/returns.html</loc></url>
-  <url><loc>https://www.vastrylo.in/privacy.html</loc></url>
-  <url><loc>https://www.vastrylo.in/terms.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/</loc></url>
+  <url><loc>https://vastrylo.netlify.app/men.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/women.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/kids.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/size-guide.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/faq.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/about.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/contact.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/shipping.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/returns.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/privacy.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/terms.html</loc></url>
+  <url><loc>https://vastrylo.netlify.app/cookies.html</loc></url>
 </urlset>

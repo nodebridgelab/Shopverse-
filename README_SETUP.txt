@@ -55,5 +55,6 @@ VASTRYLO LAUNCH CHECKLIST (must be done before going live)
 - Confirm policy wording matches checkout: the current checkout offers UPI booking + COD only (no cards or net banking) and adds no shipping or COD handling fee.
 - Legal pages are templates: have them reviewed for your business structure before launch.
 - Google AdSense: send the ads.txt line; it must be served at /ads.txt from the domain root.
-- Domain: sitemap.xml and canonical URLs assume https://www.vastrylo.in. Change them if the domain differs.
+- Domain: set SITE_URL at the top of tools/build_pages.py to the LIVE domain, then run `python3 tools/build_pages.py`.
+  It updates every canonical URL, the sitemap and robots.txt. Canonical URLs must match a live page.
 - The catalog starts empty. Add products (Men / Women / Kids) in the Admin Panel.

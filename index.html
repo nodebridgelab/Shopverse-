@@ -7,17 +7,18 @@
   <meta name="description" content="Vastrylo: fashion for Men, Women and Kids — everyday casual, western and Indian ethnic wear in quality fabrics at honest prices, with Cash on Delivery across India." />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="hwJgtTp_r04J9GOO31GTl6ww0VoeRUPXAsMYPRKQi4U" />
-  <link rel="canonical" href="https://www.vastrylo.in/" />
+  <link rel="canonical" href="https://vastrylo.netlify.app/index.html" />
   <link rel="icon" href="logo.png" type="image/png" />
+  <script>(function(){var c=null;try{c=localStorage.getItem('vastrylo_cookie_consent')}catch(e){}window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.requestNonPersonalizedAds=(c==='accepted')?0:1;})();</script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6945033128663143" crossorigin="anonymous"></script>
   <meta name="theme-color" content="#0f5a45" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vastrylo" />
   <meta property="og:title" content="Vastrylo — Har Style, Har Pal" />
   <meta property="og:description" content="Fashion for Men, Women and Kids across India. Quality fabrics, comfortable fits and honest prices." />
-  <meta property="og:url" content="https://www.vastrylo.in/" />
-  <meta property="og:image" content="https://www.vastrylo.in/logo.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Vastrylo","url":"https://www.vastrylo.in/","logo":"https://www.vastrylo.in/logo.png","email":"support@vastrylo.in"}</script>
+  <meta property="og:url" content="https://vastrylo.netlify.app/" />
+  <meta property="og:image" content="https://vastrylo.netlify.app/logo.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Vastrylo","url":"https://vastrylo.netlify.app/","logo":"https://vastrylo.netlify.app/logo.png","email":"support@vastrylo.in"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -399,15 +400,22 @@
   <footer>
     <div class="container footer-wrap">
       <div>&copy; 2026 Vastrylo. All rights reserved.</div>
-      <div class="footer-links">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="men.html">Men</a>
+        <a href="women.html">Women</a>
+        <a href="kids.html">Kids</a>
+        <a href="size-guide.html">Size Guide</a>
+        <a href="faq.html">FAQ</a>
         <a href="about.html">About Us</a>
         <a href="contact.html">Contact Us</a>
         <a href="shipping.html">Shipping Policy</a>
         <a href="returns.html">Return &amp; Refund Policy</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="cookies.html">Cookies Policy</a>
+        <a href="#" data-cookie-settings>Cookie settings</a>
         <a onclick="openAdminModal()">Admin</a>
-      </div>
+      </nav>
     </div>
   </footer>
 
@@ -759,7 +767,20 @@
       renderProducts();
     }
 
+    // Category pages (men.html, women.html, kids.html) open the catalogue with ?cat=Men|Women|Kids
+    let urlCategoryApplied = false;
+    function applyUrlCategory() {
+      if (urlCategoryApplied) return;
+      urlCategoryApplied = true;
+      const c = new URLSearchParams(window.location.search).get('cat');
+      const index = { Men: 1, Women: 2, Kids: 3 }[c];
+      if (!index) return;
+      activeCategory = c;
+      document.querySelectorAll('#categoryPills .pill').forEach((p, i) => p.classList.toggle('active', i === index));
+    }
+
     function renderProducts() {
+      applyUrlCategory();
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const grid = document.getElementById('productGrid');
       const filtered = products.filter(p => {
@@ -1335,5 +1356,6 @@
 
     initApp();
   </script>
+  <script src="cookie-consent.js" defer></script>
 </body>
 </html>
