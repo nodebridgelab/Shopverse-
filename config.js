@@ -12,6 +12,6 @@ window.SHOPVERSE_CONFIG = {
   NEON_DATA_API_URL: "https://ep-rough-fog-biempv4m.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1",
   NEON_AUTH_URL: "https://ep-rough-fog-biempv4m.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth",
   UPI_ID: "naimali@ptyes",
-  UPI_NAME: "",
+  UPI_NAME: "Vastrylo",
   TURNSTILE_SITE_KEY: "" // Optional: paste Cloudflare Turnstile site key when ready
 };
