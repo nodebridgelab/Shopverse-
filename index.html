@@ -648,6 +648,42 @@
             <button type="submit" class="btn btn-success" style="grid-column:1/-1;">+ Add Product & Save Secret Link</button>
           </form>
           <div id="adminProductsList" class="admin-list"></div>
+
+          <form id="editProductBox" onsubmit="saveEditProduct(event)" style="display:none; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
+            <div style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#fff;">Edit product</strong>
+              <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:0.78rem;" onclick="closeEditProduct()">Close</button>
+            </div>
+            <input type="text" id="editName" placeholder="Product name" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <select id="editCat" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;">
+              <option value="Men">Men</option>
+              <option value="Women">Women</option>
+              <option value="Kids">Kids</option>
+            </select>
+            <select id="editActive" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;">
+              <option value="true">Live on store</option>
+              <option value="false">Draft (hidden from store)</option>
+            </select>
+            <input type="number" id="editMrp" placeholder="MRP" min="1" required style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="editStock" placeholder="Stock (if no sizes)" min="0" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="editCost" placeholder="COD amount (your cost)" min="1" required oninput="updateEditPreview()" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="number" id="editAdvance" placeholder="Advance UPI (your margin)" min="0" required oninput="updateEditPreview()" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <div id="editPreview" style="grid-column:1/-1; padding:10px; border-radius:10px; background:rgba(16,185,129,0.12); color:#6ee7b7; font-size:0.85rem; font-weight:700;">Customer price: ₹0</div>
+            <input type="url" id="editSupplierUrl" placeholder="Supplier link (private, admin only)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
+            <input type="text" id="editDesc" placeholder="Short description for customers" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <input type="text" id="editSizes" placeholder="Sizes and stock, e.g. M:10, L:5, XL:0 (leave empty if no sizes)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
+            <textarea id="editSizeChart" rows="5" placeholder="Size chart. First line = headers, then one row per size. Example:&#10;Size | Chest | Length&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea>
+            <div style="grid-column:1/-1;">
+              <div style="font-size:0.85rem; color:#cbd5e1; margin-bottom:6px;">Current photos (tap × to remove)</div>
+              <div id="editImages" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+            <label style="grid-column:1/-1; color:#cbd5e1; font-size:0.85rem;">Add new photos
+              <input type="file" id="editFiles" accept="image/jpeg,image/png,image/webp" multiple style="display:block; margin-top:6px; color:#cbd5e1;" />
+            </label>
+            <textarea id="editImageLinks" rows="2" placeholder="Or paste new photo links, one per line" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea>
+            <p class="admin-hint" style="grid-column:1/-1;">A product needs at least 3 photos. Removing a photo and adding new ones is how you replace it.</p>
+            <button type="submit" class="btn btn-success" style="grid-column:1/-1;">Save changes</button>
+          </form>
         </div>
 
         <div id="tab-shops" class="admin-tab" style="display:none;">
@@ -729,6 +765,9 @@
     const DEMO_PRODUCTS = [];
 
     let products = [];
+    let adminProducts = []; // all products (incl. drafts) for the admin list
+    let editingProductId = null;
+    let editImages = [];
     let shops = [];
     let secretLinksMap = JSON.parse(localStorage.getItem('sv_demo_secrets') || '{}');
     let orderAddressMap = new Map(); // Safe lookup map for Copy Address (prevents inline JS escaping bugs)
@@ -1400,6 +1439,13 @@
         clientList = cData || [];
       }
 
+      if (isLiveBackend) {
+        const { data: allProd } = await supabaseClient.from('vastrylo_products').select('*').order('created_at', { ascending: false });
+        adminProducts = allProd || [];
+      } else {
+        adminProducts = products;
+      }
+
       orderAddressMap.clear();
 
       document.getElementById('adminOrdersList').innerHTML = orderList.length
@@ -1441,19 +1487,21 @@
         }).join('')
         : `<p style="color:var(--muted);">No orders received yet.</p>`;
 
-      document.getElementById('adminProductsList').innerHTML = products.map(p => {
+      document.getElementById('adminProductsList').innerHTML = adminProducts.map(p => {
         const supUrl = secretLinksMap[p.id];
         return `
         <div class="admin-row">
           <div class="admin-row-top">
             <div>
               <strong>${SecurityGuard.escapeHTML(p.name)}</strong>
+              <span style="font-size:0.75rem; margin-left:6px; color:${p.is_active === false ? '#fca5a5' : '#6ee7b7'};">${p.is_active === false ? 'Draft (hidden)' : 'Live'}</span>
               <div style="font-size:0.8rem; color:var(--muted);">
                 MRP ₹${p.mrp || p.price} &bull; Customer Pays ₹${p.price} (UPI Profit ₹${p.advance_upi || 0} + COD ₹${p.cod_amount || p.price}) &bull; Stock: ${p.stock ?? 100}
               </div>
             </div>
             <div style="display:flex; gap:8px;">
               ${supUrl ? `<a href="${SecurityGuard.escapeHTML(supUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-warning" style="padding:6px 10px; font-size:0.76rem;">Supplier Link</a>` : ''}
+              <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.76rem;" onclick="openEditProduct('${SecurityGuard.escapeHTML(p.id)}')">Edit</button>
               <button class="btn btn-danger" style="padding:6px 10px; font-size:0.76rem;" onclick="deleteProduct('${SecurityGuard.escapeHTML(p.id)}')">Delete</button>
             </div>
           </div>
@@ -1620,6 +1668,153 @@
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Upload failed');
       return body.url;
+    }
+
+    function sizeChartToText(chart) {
+      if (!chart || !Array.isArray(chart.headers)) return '';
+      return [chart.headers.join(' | '), ...(chart.rows || []).map(r => r.join(' | '))].join('\n');
+    }
+
+    function updateEditPreview() {
+      const c = parseInt(document.getElementById('editCost').value || '0', 10);
+      const a = parseInt(document.getElementById('editAdvance').value || '0', 10);
+      document.getElementById('editPreview').textContent = `Customer price: ₹${(c + a).toLocaleString('en-IN')}`;
+    }
+
+    function renderEditImages() {
+      const box = document.getElementById('editImages');
+      box.innerHTML = editImages.length ? editImages.map((src, i) => `
+        <div style="position:relative; width:72px; height:90px; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:var(--surface);">
+          <img src="${SecurityGuard.escapeHTML(src)}" alt="Product photo ${i + 1}" style="width:100%; height:100%; object-fit:cover;" />
+          <button type="button" onclick="removeEditImage(${i})" aria-label="Remove photo" style="position:absolute; top:2px; right:2px; background:#fff; border:0; border-radius:50%; width:22px; height:22px; cursor:pointer; font-weight:700; line-height:1;">×</button>
+        </div>`).join('') : '<span style="font-size:0.8rem; color:var(--muted);">No photos yet</span>';
+    }
+
+    function removeEditImage(i) {
+      editImages.splice(i, 1);
+      renderEditImages();
+    }
+
+    function openEditProduct(id) {
+      const p = adminProducts.find(x => x.id === id) || products.find(x => x.id === id);
+      if (!p) return showToast('Product not found');
+      editingProductId = id;
+      editImages = [...(p.images || [])];
+      document.getElementById('editName').value = p.name || '';
+      document.getElementById('editCat').value = p.category || 'Men';
+      document.getElementById('editActive').value = p.is_active === false ? 'false' : 'true';
+      document.getElementById('editMrp').value = p.mrp || '';
+      document.getElementById('editStock').value = p.stock ?? 0;
+      document.getElementById('editCost').value = p.cod_amount || '';
+      document.getElementById('editAdvance').value = p.advance_upi ?? 0;
+      document.getElementById('editSupplierUrl').value = secretLinksMap[id] || '';
+      document.getElementById('editDesc').value = p.description || '';
+      document.getElementById('editSizes').value = (p.sizes || []).map(x => `${x.size}:${x.stock}`).join(', ');
+      document.getElementById('editSizeChart').value = sizeChartToText(p.size_chart);
+      document.getElementById('editFiles').value = '';
+      document.getElementById('editImageLinks').value = '';
+      renderEditImages();
+      updateEditPreview();
+      const box = document.getElementById('editProductBox');
+      box.style.display = 'grid';
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeEditProduct() {
+      editingProductId = null;
+      editImages = [];
+      document.getElementById('editProductBox').style.display = 'none';
+    }
+
+    async function reloadStoreProducts() {
+      if (!isLiveBackend) return;
+      const { data } = await supabaseClient.from('vastrylo_products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+      products = data || [];
+    }
+
+    async function saveEditProduct(e) {
+      e.preventDefault();
+      const id = editingProductId;
+      if (!id) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      const cod = parseInt(document.getElementById('editCost').value, 10);
+      const adv = parseInt(document.getElementById('editAdvance').value, 10) || 0;
+      if (!(cod > 0)) return showToast('COD amount must be more than 0');
+      if (adv < 0) return showToast('Advance cannot be negative');
+
+      const files = Array.from(document.getElementById('editFiles').files || []);
+      const links = document.getElementById('editImageLinks').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const sizes = parseSizes(document.getElementById('editSizes').value);
+      const sizeChart = parseSizeChart(document.getElementById('editSizeChart').value);
+      const stockInput = parseInt(document.getElementById('editStock').value, 10) || 0;
+      const stock = sizes.length ? sizes.reduce((sum, x) => sum + x.stock, 0) : stockInput;
+      const supplierUrl = document.getElementById('editSupplierUrl').value.trim();
+      if (editImages.length + files.length + links.length < 3) return showToast('A product needs at least 3 photos');
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const images = [...editImages];
+        let usedFallback = false;
+        for (const f of files) {
+          if (isLiveBackend) {
+            try {
+              images.push(await uploadProductImage(f));
+              continue;
+            } catch (uploadErr) {
+              usedFallback = true;
+            }
+          }
+          images.push(await compressToDataUrl(f));
+        }
+        images.push(...links);
+
+        const changes = {
+          name: document.getElementById('editName').value.trim(),
+          category: document.getElementById('editCat').value,
+          mrp: parseInt(document.getElementById('editMrp').value, 10),
+          cod_amount: cod,
+          advance_upi: adv,
+          price: cod + adv,
+          description: document.getElementById('editDesc').value.trim(),
+          images,
+          sizes,
+          size_chart: sizeChart,
+          stock,
+          is_active: document.getElementById('editActive').value === 'true'
+        };
+
+        if (isLiveBackend) {
+          const { error } = await supabaseClient.from('vastrylo_products').update(changes).eq('id', id);
+          if (error) return showToast('Error: ' + error.message);
+          const hadSecret = Boolean(secretLinksMap[id]);
+          if (supplierUrl && hadSecret) {
+            await supabaseClient.from('vastrylo_product_secrets').update({ supplier_url: supplierUrl }).eq('product_id', id);
+          } else if (supplierUrl) {
+            await supabaseClient.from('vastrylo_product_secrets').insert([{ product_id: id, supplier_url: supplierUrl }]);
+          } else if (hadSecret) {
+            await supabaseClient.from('vastrylo_product_secrets').delete().eq('product_id', id);
+          }
+          secretLinksMap[id] = supplierUrl;
+          await reloadStoreProducts();
+        } else {
+          const idx = products.findIndex(x => x.id === id);
+          if (idx >= 0) products[idx] = { ...products[idx], ...changes };
+          if (supplierUrl) secretLinksMap[id] = supplierUrl; else delete secretLinksMap[id];
+          localStorage.setItem('sv_demo_products', JSON.stringify(products));
+          localStorage.setItem('sv_demo_secrets', JSON.stringify(secretLinksMap));
+        }
+
+        renderProducts();
+        closeEditProduct();
+        await refreshAdminLists();
+        showToast(usedFallback ? 'Saved. Photos stored in the database (cloud storage not connected).' : 'Product updated!');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save changes';
+      }
     }
 
     async function deleteProduct(id) {
