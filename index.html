@@ -912,9 +912,7 @@
           : `<span class="art-mark" aria-hidden="true">V</span>`;
         const action = soldOut
           ? `<button class="btn btn-ghost" disabled>Out of stock</button>`
-          : hasSizes
-            ? `<button class="btn btn-primary" onclick="openProduct('${id}')">Choose size</button>`
-            : `<button class="btn btn-primary" data-add-id="${id}" onclick="addToCart('${id}', '')">Add to Cart</button>`;
+          : `<button class="btn btn-primary" data-add-id="${id}" onclick="addToCart('${id}', '')">Add to Cart</button>`;
         return `
         <article class="card${soldOut ? ' is-sold' : ''}" style="transition-delay:${Math.min(idx * 55, 300)}ms">
           <button type="button" class="product-art" onclick="openProduct('${id}')" aria-label="View ${esc(p.name)}">
@@ -981,6 +979,76 @@
       return hit ? Number(hit.stock || 0) : 0;
     };
     const cartKeyOf = (id, size) => id + '|' + (size || '');
+    // Sized product with no size picked yet: the stock available is the total across sizes
+    const availableFor = (p, size) => (sizeListOf(p).length && !size) ? totalStockOf(p) : stockForSize(p, size);
+    const needsSizePick = (i) => { const p = products.find(x => x.id === i.id); return Boolean(p && sizeListOf(p).length && !i.size); };
+
+    function cartSizeRow(i) {
+      const p = products.find(x => x.id === i.id);
+      const list = p ? sizeListOf(p) : [];
+      if (!list.length) return '';
+      const chips = list.map(x => {
+        const out = Number(x.stock || 0) <= 0;
+        const on = x.size === i.size;
+        return `<button type="button" class="pm-chip${on ? ' on' : ''}" ${out ? 'disabled' : ''} onclick="pickCartSize('${esc(i.key)}', '${esc(x.size)}')">${esc(x.size)}</button>`;
+      }).join('');
+      return `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px;">
+        <span style="font-size:0.78rem; color:${i.size ? 'var(--muted)' : 'var(--danger)'}; font-weight:600;">${i.size ? 'Size' : 'Choose size'}</span>
+        ${chips}
+        <button type="button" class="pm-chart-toggle" onclick="openSizeChart('${esc(i.id)}')">Size chart</button>
+      </div>`;
+    }
+
+    function pickCartSize(key, size) {
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      const prod = products.find(p => p.id === item.id);
+      if (!prod) return;
+      const newKey = cartKeyOf(item.id, size);
+      const existing = cart.find(i => i.key === newKey && i !== item);
+      const combined = (existing ? existing.qty : 0) + item.qty;
+      if (combined > stockForSize(prod, size)) return showToast('Not enough stock in size ' + size);
+      if (existing) {
+        existing.qty = combined;
+        cart = cart.filter(i => i !== item);
+      } else {
+        item.size = size;
+        item.key = newKey;
+      }
+      localStorage.setItem('sv_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function openSizeChart(productId) {
+      const p = products.find(x => x.id === productId);
+      if (!p) return;
+      const chart = p.size_chart && Array.isArray(p.size_chart.headers) ? p.size_chart : null;
+      document.getElementById('scTitle').textContent = `Size chart: ${p.name}`;
+      const body = document.getElementById('scBody');
+      if (!chart) {
+        body.innerHTML = '<p style="color:var(--muted);">Size chart coming soon. Please contact us for help choosing your size.</p>';
+      } else {
+        const head = `<tr>${chart.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+        const rows = (chart.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+        body.innerHTML = `
+          <div style="overflow-x:auto;"><table class="size-table">${head}${rows}</table></div>
+          <p class="meta" style="margin-top:8px; font-size:0.8rem;">All measurements are in inches. Fabrics can stretch slightly.</p>
+          <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">
+            <strong style="color:var(--text);">How to measure</strong>
+            <ul style="margin:6px 0 0 18px; padding:0;">
+              <li><strong>Chest:</strong> measure around the fullest part of your chest, under the arms.</li>
+              <li><strong>Shoulder:</strong> measure across the back from one shoulder seam to the other.</li>
+              <li><strong>Sleeve:</strong> measure from the shoulder seam down the outer arm to the cuff.</li>
+              <li><strong>Length:</strong> measure from the highest point of the shoulder down to the hem.</li>
+            </ul>
+          </div>`;
+      }
+      document.getElementById('sizeChartModal').classList.add('open');
+    }
+
+    function closeSizeChart() {
+      document.getElementById('sizeChartModal').classList.remove('open');
+    }
 
     function removeFromCart(key) {
       cart = cart.filter(i => i.key !== key);
@@ -1076,7 +1144,7 @@
 
     function renderPmSizes(p) {
       const list = sizeListOf(p);
-      document.getElementById('pmSizeBlock').hidden = list.length === 0;
+      document.getElementById('pmSizeBlock').hidden = true; // size is chosen in the cart
       document.getElementById('pmChips').innerHTML = list.map(x => {
         const out = Number(x.stock || 0) <= 0;
         const on = x.size === pmSelectedSize;
@@ -1115,8 +1183,6 @@
       const btn = document.getElementById('pmAdd');
       const hasSizes = sizeListOf(p).length > 0;
       if (totalStockOf(p) <= 0) { btn.disabled = true; btn.textContent = 'Out of stock'; return; }
-      if (hasSizes && !pmSelectedSize) { btn.disabled = true; btn.textContent = 'Select a size'; return; }
-      if (hasSizes && stockForSize(p, pmSelectedSize) <= 0) { btn.disabled = true; btn.textContent = 'This size is out of stock'; return; }
       btn.disabled = false;
       btn.textContent = 'Add to Cart';
     }
@@ -1126,12 +1192,13 @@
       const id = pmProductId;
       const p = products.find(x => x.id === id);
       if (!p) return;
-      addToCart(id, pmSelectedSize);
-      if (stockForSize(p, pmSelectedSize) > 0) closeProduct();
+      addToCart(id, '');
+      closeProduct();
     }
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProduct(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProduct(); closeSizeChart(); } });
     document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'sizeChartModal') closeSizeChart();
       if (e.target && e.target.id === 'productModal') closeProduct();
     });
 
@@ -1141,7 +1208,7 @@
       const key = cartKeyOf(productId, size);
       const existing = cart.find(i => i.key === key);
       const inCart = existing ? existing.qty : 0;
-      if (stockForSize(prod, size) <= inCart) return showToast('Sorry, this size is out of stock');
+      if (availableFor(prod, size) <= inCart) return showToast('Sorry, this is out of stock');
       if (existing) existing.qty += 1;
       else cart.push({
         key, id: prod.id, name: prod.name, size: size || '', price: Number(prod.price),
@@ -1159,7 +1226,7 @@
       const item = cart.find(i => i.key === key);
       if (!item) return;
       const prod = products.find(p => p.id === item.id);
-      if (delta > 0 && prod && item.qty >= stockForSize(prod, item.size)) return showToast('No more stock for this size');
+      if (delta > 0 && prod && item.qty >= availableFor(prod, item.size)) return showToast('No more stock available');
       item.qty += delta;
       if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
       localStorage.setItem('sv_cart', JSON.stringify(cart));
@@ -1195,6 +1262,7 @@
               <div style="font-size:0.8rem; color:var(--muted);">
                 ₹${i.price} (UPI ₹${i.advance_upi} + COD ₹${i.cod_amount})
               </div>
+              ${cartSizeRow(i)}
             </div>
             <div class="qty-controls">
               <button class="qty-btn" onclick="changeQty('${SecurityGuard.escapeHTML(i.key)}', -1)">-</button>
@@ -1221,6 +1289,7 @@
 
     function openCheckoutModal() {
       if (!cart.length) return;
+      if (cart.some(needsSizePick)) return showToast('Please choose a size for each item in your cart');
       toggleCart(false);
       const { totalAdv, totalCod } = getCartTotals();
       const upiSec = document.getElementById('upiPaymentSection');
@@ -1873,6 +1942,15 @@
   </script>
   <script src="cookie-consent.js" defer></script>
 
+  <div id="sizeChartModal" class="pm" role="presentation">
+    <div class="pm-box" role="dialog" aria-modal="true" aria-labelledby="scTitle" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <strong id="scTitle" style="font-size:1rem;">Size chart</strong>
+        <button type="button" class="pm-chart-toggle" onclick="closeSizeChart()" aria-label="Close size chart">Close</button>
+      </div>
+      <div id="scBody"></div>
+    </div>
+  </div>
   <div id="productModal" class="pm" role="presentation">
     <div class="pm-box" role="dialog" aria-modal="true" aria-labelledby="pmName">
       <button type="button" class="pm-close" onclick="closeProduct()">Close</button>
