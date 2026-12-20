@@ -1144,19 +1144,7 @@
       pmProductId = id;
       pmSelectedSize = '';
       pmSelectedColor = '';
-      const imgs = Array.isArray(p.images) ? p.images : [];
-      const gallery = document.getElementById('pmGallery');
-      gallery.innerHTML = imgs.length
-        ? imgs.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} photo ${i + 1}" loading="lazy" />`).join('')
-        : '<div class="pm-empty" aria-hidden="true">V</div>';
-      gallery.scrollLeft = 0;
-      document.getElementById('pmDots').innerHTML = imgs.length > 1
-        ? imgs.map((_, i) => `<button type="button" class="pm-dot${i === 0 ? ' on' : ''}" aria-label="Photo ${i + 1}" onclick="pmGo(${i})"></button>`).join('')
-        : '';
-      gallery.onscroll = () => {
-        const idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
-        document.querySelectorAll('#pmDots .pm-dot').forEach((d, i) => d.classList.toggle('on', i === idx));
-      };
+      renderPmGallery(p);
       const mrp = Number(p.mrp || Math.round(p.price * 1.4));
       document.getElementById('pmName').textContent = p.name;
       document.getElementById('pmPrice').innerHTML = `₹${Number(p.price).toLocaleString('en-IN')}` +
@@ -1171,6 +1159,25 @@
     function closeProduct() {
       document.getElementById('productModal').classList.remove('open');
       pmProductId = null;
+    }
+
+    function renderPmGallery(p) {
+      // If a colour is chosen, its own photo leads the gallery.
+      const colour = colorListOf(p).find(c => c.name === pmSelectedColor);
+      const base = Array.isArray(p.images) ? p.images : [];
+      const imgs = colour && colour.image ? [colour.image, ...base.filter(u => u !== colour.image)] : base;
+      const gallery = document.getElementById('pmGallery');
+      gallery.innerHTML = imgs.length
+        ? imgs.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} photo ${i + 1}" loading="lazy" />`).join('')
+        : '<div class="pm-empty" aria-hidden="true">V</div>';
+      gallery.scrollLeft = 0;
+      document.getElementById('pmDots').innerHTML = imgs.length > 1
+        ? imgs.map((_, i) => `<button type="button" class="pm-dot${i === 0 ? ' on' : ''}" aria-label="Photo ${i + 1}" onclick="pmGo(${i})"></button>`).join('')
+        : '';
+      gallery.onscroll = () => {
+        const idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
+        document.querySelectorAll('#pmDots .pm-dot').forEach((d, i) => d.classList.toggle('on', i === idx));
+      };
     }
 
     function pmGo(i) {
@@ -1205,6 +1212,7 @@
       if (!p) return;
       pmSelectedColor = color;
       renderPmColors(p);
+      renderPmGallery(p);
     }
 
     function pmPick(size) {
