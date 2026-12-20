@@ -674,6 +674,11 @@
             <input type="text" id="editSizes" placeholder="Sizes and stock, e.g. M:10, L:5, XL:0 (leave empty if no sizes)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <textarea id="editSizeChart" rows="5" placeholder="Size chart. First line = headers, then one row per size. Example:&#10;Size | Chest | Length&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea>
             <div style="grid-column:1/-1;">
+              <div style="font-size:0.85rem; color:#cbd5e1; margin-bottom:6px;">Colours (optional). Each colour needs its own photo. Stock is shared across colours.</div>
+              <div id="editColors" style="display:flex; flex-direction:column; gap:8px;"></div>
+              <button type="button" class="btn btn-ghost" style="margin-top:8px; padding:6px 10px; font-size:0.78rem;" onclick="addEditColor()">+ Add colour</button>
+            </div>
+            <div style="grid-column:1/-1;">
               <div style="font-size:0.85rem; color:#cbd5e1; margin-bottom:6px;">Current photos (tap × to remove)</div>
               <div id="editImages" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
             </div>
@@ -768,13 +773,14 @@
     let adminProducts = []; // all products (incl. drafts) for the admin list
     let editingProductId = null;
     let editImages = [];
+    let editColors = []; // { name, image, file, preview }
     let shops = [];
     let secretLinksMap = JSON.parse(localStorage.getItem('sv_demo_secrets') || '{}');
     let orderAddressMap = new Map(); // Safe lookup map for Copy Address (prevents inline JS escaping bugs)
     let clients = JSON.parse(localStorage.getItem('sv_demo_clients') || '[]');
     let demoOrders = JSON.parse(localStorage.getItem('sv_demo_orders') || '[]');
     let cart = (JSON.parse(localStorage.getItem('sv_cart') || '[]') || []).map(i => ({
-      ...i, size: i.size || '', key: i.key || (i.id + '|' + (i.size || ''))
+      ...i, size: i.size || '', color: i.color || '', key: (i.id + '|' + (i.size || '') + '|' + (i.color || ''))
     }));
     let activeCategory = 'All';
 
@@ -969,6 +975,7 @@
     // ---------- Product helpers: photos, sizes and stock ----------
     const esc = (v) => SecurityGuard.escapeHTML(String(v == null ? '' : v));
     const sizeListOf = (p) => (Array.isArray(p.sizes) ? p.sizes : []);
+    const colorListOf = (p) => (Array.isArray(p.colors) ? p.colors : []);
     const totalStockOf = (p) => (sizeListOf(p).length
       ? sizeListOf(p).reduce((sum, x) => sum + Number(x.stock || 0), 0)
       : Number(p.stock || 0));
@@ -978,25 +985,52 @@
       const hit = list.find(x => x.size === size);
       return hit ? Number(hit.stock || 0) : 0;
     };
-    const cartKeyOf = (id, size) => id + '|' + (size || '');
+    const cartKeyOf = (id, size, color) => id + '|' + (size || '') + '|' + (color || '');
     // Sized product with no size picked yet: the stock available is the total across sizes
     const availableFor = (p, size) => (sizeListOf(p).length && !size) ? totalStockOf(p) : stockForSize(p, size);
-    const needsSizePick = (i) => { const p = products.find(x => x.id === i.id); return Boolean(p && sizeListOf(p).length && !i.size); };
+    const needsSizePick = (i) => { const p = products.find(x => x.id === i.id); return Boolean(p && ((sizeListOf(p).length > 0 && !i.size) || (colorListOf(p).length > 0 && !i.color))); };
 
     function cartSizeRow(i) {
       const p = products.find(x => x.id === i.id);
-      const list = p ? sizeListOf(p) : [];
-      if (!list.length) return '';
-      const chips = list.map(x => {
+      if (!p) return '';
+      const sizes = sizeListOf(p);
+      const colors = colorListOf(p);
+      if (!sizes.length && !colors.length) return '';
+      const sizeChips = sizes.map(x => {
         const out = Number(x.stock || 0) <= 0;
         const on = x.size === i.size;
-        return `<button type="button" class="pm-chip${on ? ' on' : ''}" ${out ? 'disabled' : ''} onclick="pickCartSize('${esc(i.key)}', '${esc(x.size)}')">${esc(x.size)}</button>`;
+        return `<button type="button" class="pm-chip${on ? ' on' : ''}" ${out ? 'disabled' : ''} data-key="${esc(i.key)}" data-val="${esc(x.size)}" onclick="pickCartSize(this.dataset.key, this.dataset.val)">${esc(x.size)}</button>`;
       }).join('');
-      return `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px;">
-        <span style="font-size:0.78rem; color:${i.size ? 'var(--muted)' : 'var(--danger)'}; font-weight:600;">${i.size ? 'Size' : 'Choose size'}</span>
-        ${chips}
-        <button type="button" class="pm-chart-toggle" onclick="openSizeChart('${esc(i.id)}')">Size chart</button>
+      const colorChips = colors.map(c => {
+        const on = c.name === i.color;
+        return `<button type="button" class="pm-chip${on ? ' on' : ''}" data-key="${esc(i.key)}" data-val="${esc(c.name)}" onclick="pickCartColor(this.dataset.key, this.dataset.val)" style="display:inline-flex; align-items:center; gap:6px;">${c.image ? `<img src="${esc(c.image)}" alt="" style="width:22px; height:22px; border-radius:50%; object-fit:cover;" />` : ''}${esc(c.name)}</button>`;
+      }).join('');
+      const needSize = sizes.length > 0 && !i.size;
+      const needColor = colors.length > 0 && !i.color;
+      return `<div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+        ${sizes.length ? `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"><span style="font-size:0.78rem; color:${needSize ? 'var(--danger)' : 'var(--muted)'}; font-weight:600;">${needSize ? 'Choose size' : 'Size'}</span>${sizeChips}<button type="button" class="pm-chart-toggle" onclick="openSizeChart('${esc(i.id)}')">Size chart</button></div>` : ''}
+        ${colors.length ? `<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"><span style="font-size:0.78rem; color:${needColor ? 'var(--danger)' : 'var(--muted)'}; font-weight:600;">${needColor ? 'Choose colour' : 'Colour'}</span>${colorChips}</div>` : ''}
       </div>`;
+    }
+
+    function pickCartColor(key, color) {
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      const prod = products.find(p => p.id === item.id);
+      if (!prod) return;
+      const newKey = cartKeyOf(item.id, item.size, color);
+      const existing = cart.find(i => i.key === newKey && i !== item);
+      if (existing) {
+        const combined = existing.qty + item.qty;
+        if (combined > availableFor(prod, item.size)) return showToast('Not enough stock for this colour');
+        existing.qty = combined;
+        cart = cart.filter(i => i !== item);
+      } else {
+        item.color = color;
+        item.key = newKey;
+      }
+      localStorage.setItem('sv_cart', JSON.stringify(cart));
+      updateCartUI();
     }
 
     function pickCartSize(key, size) {
@@ -1004,7 +1038,7 @@
       if (!item) return;
       const prod = products.find(p => p.id === item.id);
       if (!prod) return;
-      const newKey = cartKeyOf(item.id, size);
+      const newKey = cartKeyOf(item.id, size, item.color);
       const existing = cart.find(i => i.key === newKey && i !== item);
       const combined = (existing ? existing.qty : 0) + item.qty;
       if (combined > stockForSize(prod, size)) return showToast('Not enough stock in size ' + size);
@@ -1102,12 +1136,14 @@
     // ---------- Product popup: photos, size choice, size chart ----------
     let pmProductId = null;
     let pmSelectedSize = '';
+    let pmSelectedColor = '';
 
     function openProduct(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
       pmProductId = id;
       pmSelectedSize = '';
+      pmSelectedColor = '';
       const imgs = Array.isArray(p.images) ? p.images : [];
       const gallery = document.getElementById('pmGallery');
       gallery.innerHTML = imgs.length
@@ -1143,6 +1179,7 @@
     }
 
     function renderPmSizes(p) {
+      renderPmColors(p);
       const list = sizeListOf(p);
       document.getElementById('pmSizeBlock').hidden = true; // size is chosen in the cart
       document.getElementById('pmChips').innerHTML = list.map(x => {
@@ -1150,6 +1187,24 @@
         const on = x.size === pmSelectedSize;
         return `<button type="button" class="pm-chip${on ? ' on' : ''}" ${out ? 'disabled' : ''} onclick="pmPick('${esc(x.size)}')">${esc(x.size)}</button>`;
       }).join('');
+    }
+
+    function renderPmColors(p) {
+      const colors = colorListOf(p);
+      const block = document.getElementById('pmColorBlock');
+      if (!block) return;
+      block.hidden = colors.length === 0;
+      document.getElementById('pmColorChips').innerHTML = colors.map(c => {
+        const on = c.name === pmSelectedColor;
+        return `<button type="button" class="pm-chip${on ? ' on' : ''}" data-val="${esc(c.name)}" onclick="pmPickColor(this.dataset.val)" style="display:inline-flex; align-items:center; gap:6px;">${c.image ? `<img src="${esc(c.image)}" alt="" style="width:22px; height:22px; border-radius:50%; object-fit:cover;" />` : ''}${esc(c.name)}</button>`;
+      }).join('');
+    }
+
+    function pmPickColor(color) {
+      const p = products.find(x => x.id === pmProductId);
+      if (!p) return;
+      pmSelectedColor = color;
+      renderPmColors(p);
     }
 
     function pmPick(size) {
@@ -1192,7 +1247,7 @@
       const id = pmProductId;
       const p = products.find(x => x.id === id);
       if (!p) return;
-      addToCart(id, '');
+      addToCart(id, '', pmSelectedColor);
       closeProduct();
     }
 
@@ -1202,16 +1257,16 @@
       if (e.target && e.target.id === 'productModal') closeProduct();
     });
 
-    function addToCart(productId, size = '') {
+    function addToCart(productId, size = '', color = '') {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
-      const key = cartKeyOf(productId, size);
+      const key = cartKeyOf(productId, size, color);
       const existing = cart.find(i => i.key === key);
       const inCart = existing ? existing.qty : 0;
       if (availableFor(prod, size) <= inCart) return showToast('Sorry, this is out of stock');
       if (existing) existing.qty += 1;
       else cart.push({
-        key, id: prod.id, name: prod.name, size: size || '', price: Number(prod.price),
+        key, id: prod.id, name: prod.name, size: size || '', color: color || '', price: Number(prod.price),
         advance_upi: Number(prod.advance_upi || 0),
         cod_amount: Number(prod.cod_amount || prod.price),
         qty: 1
@@ -1258,7 +1313,7 @@
         listEl.innerHTML = cart.map(i => `
           <div class="cart-item">
             <div>
-              <div style="font-weight:700; font-size:0.95rem;">${SecurityGuard.escapeHTML(i.name)}${i.size ? ` <span style="font-weight:500; color:var(--muted);">· Size ${SecurityGuard.escapeHTML(i.size)}</span>` : ''}</div>
+              <div style="font-weight:700; font-size:0.95rem;">${SecurityGuard.escapeHTML(i.name)}${i.size ? ` <span style="font-weight:500; color:var(--muted);">· Size ${SecurityGuard.escapeHTML(i.size)}</span>` : ''}${i.color ? ` <span style="font-weight:500; color:var(--muted);">· ${SecurityGuard.escapeHTML(i.color)}</span>` : ''}</div>
               <div style="font-size:0.8rem; color:var(--muted);">
                 ₹${i.price} (UPI ₹${i.advance_upi} + COD ₹${i.cod_amount})
               </div>
@@ -1289,7 +1344,7 @@
 
     function openCheckoutModal() {
       if (!cart.length) return;
-      if (cart.some(needsSizePick)) return showToast('Please choose a size for each item in your cart');
+      if (cart.some(needsSizePick)) return showToast('Please choose size and colour for each item in your cart');
       toggleCart(false);
       const { totalAdv, totalCod } = getCartTotals();
       const upiSec = document.getElementById('upiPaymentSection');
@@ -1353,7 +1408,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              items: cart.map(i => ({ product_id: i.id, size: i.size || '', quantity: i.qty })),
+              items: cart.map(i => ({ product_id: i.id, size: i.size || '', color: i.color || '', quantity: i.qty })),
               customer,
               upiUtr,
               honeypot,
@@ -1373,7 +1428,7 @@
             total_amount: totalAmt, advance_upi_amount: totalAdv, cod_remaining_amount: totalCod,
             upi_utr: upiUtr || null, payment_method: totalAdv > 0 ? 'PARTIAL_COD' : 'COD',
             order_status: orderStatus,
-            items: cart.map(i => ({ product_id: i.id, product_name: i.name, size: i.size || '', quantity: i.qty }))
+            items: cart.map(i => ({ product_id: i.id, product_name: i.name, size: i.size || '', color: i.color || '', quantity: i.qty }))
           });
           localStorage.setItem('sv_demo_orders', JSON.stringify(demoOrders));
           showOrderSuccess({
@@ -1759,6 +1814,40 @@
         </div>`).join('') : '<span style="font-size:0.8rem; color:var(--muted);">No photos yet</span>';
     }
 
+    function renderEditColors() {
+      const box = document.getElementById('editColors');
+      if (!box) return;
+      box.innerHTML = editColors.length ? editColors.map((c, i) => {
+        const src = c.preview || c.image;
+        return `
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px;">
+          ${src ? `<img src="${SecurityGuard.escapeHTML(src)}" alt="" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" />` : '<span style="width:44px; height:44px; border-radius:8px; background:var(--bg); display:inline-block;"></span>'}
+          <input type="text" value="${SecurityGuard.escapeHTML(c.name)}" placeholder="Colour name, e.g. Dark Green" oninput="editColors[${i}].name = this.value" style="flex:1; min-width:120px; padding:8px; border-radius:8px; background:var(--bg); border:1px solid var(--border); color:#fff;" />
+          <label style="font-size:0.78rem; color:#cbd5e1;">${src ? 'Replace photo' : 'Add photo'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="setEditColorFile(${i}, this.files[0])" style="display:block; color:#cbd5e1; font-size:0.75rem;" />
+          </label>
+          <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:0.76rem;" onclick="removeEditColor(${i})">Remove</button>
+        </div>`;
+      }).join('') : '<span style="font-size:0.8rem; color:var(--muted);">No colours. Add one only if this product comes in more than one colour.</span>';
+    }
+
+    function addEditColor() {
+      editColors.push({ name: '', image: '', file: null, preview: '' });
+      renderEditColors();
+    }
+
+    function removeEditColor(i) {
+      editColors.splice(i, 1);
+      renderEditColors();
+    }
+
+    function setEditColorFile(i, file) {
+      if (!file || !editColors[i]) return;
+      editColors[i].file = file;
+      editColors[i].preview = URL.createObjectURL(file);
+      renderEditColors();
+    }
+
     function removeEditImage(i) {
       editImages.splice(i, 1);
       renderEditImages();
@@ -1782,6 +1871,8 @@
       document.getElementById('editSizeChart').value = sizeChartToText(p.size_chart);
       document.getElementById('editFiles').value = '';
       document.getElementById('editImageLinks').value = '';
+      editColors = (p.colors || []).map(c => ({ name: c.name || '', image: c.image || '', file: null, preview: '' }));
+      renderEditColors();
       renderEditImages();
       updateEditPreview();
       const box = document.getElementById('editProductBox');
@@ -1838,6 +1929,27 @@
         }
         images.push(...links);
 
+        const colorsOut = [];
+        const seenNames = new Set();
+        for (const c of editColors) {
+          const cname = (c.name || '').trim();
+          if (!cname && !c.file && !c.image) continue;
+          if (!cname) return showToast('Enter a name for every colour');
+          if (seenNames.has(cname.toLowerCase())) return showToast(`Colour "${cname}" is added twice`);
+          seenNames.add(cname.toLowerCase());
+          let cimage = c.image || '';
+          if (c.file) {
+            if (isLiveBackend) {
+              try { cimage = await uploadProductImage(c.file); }
+              catch (e) { usedFallback = true; cimage = await compressToDataUrl(c.file); }
+            } else {
+              cimage = await compressToDataUrl(c.file);
+            }
+          }
+          if (!cimage) return showToast(`Add a photo for colour "${cname}"`);
+          colorsOut.push({ name: cname, image: cimage });
+        }
+
         const changes = {
           name: document.getElementById('editName').value.trim(),
           category: document.getElementById('editCat').value,
@@ -1847,6 +1959,7 @@
           price: cod + adv,
           description: document.getElementById('editDesc').value.trim(),
           images,
+          colors: colorsOut,
           sizes,
           size_chart: sizeChart,
           stock,
@@ -1959,6 +2072,10 @@
       <h3 id="pmName" class="pm-name"></h3>
       <p id="pmPrice" class="pm-price"></p>
       <p id="pmDesc" class="pm-desc"></p>
+      <div id="pmColorBlock" hidden>
+        <p class="pm-label">Choose your colour</p>
+        <div id="pmColorChips" class="pm-chips"></div>
+      </div>
       <div id="pmSizeBlock">
         <p class="pm-label">Choose your size</p>
         <div id="pmChips" class="pm-chips"></div>

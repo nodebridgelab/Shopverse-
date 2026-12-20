@@ -118,7 +118,7 @@ exports.handler = async (event) => {
     // 4. Fetch real prices & split from the database (NEVER trust browser prices)
     const productIds = [...new Set(items.map((i) => String(i.product_id)))];
     const { rows: dbProducts } = await db.query(
-      `SELECT id, name, price, cod_amount, advance_upi, stock, sizes
+      `SELECT id, name, price, cod_amount, advance_upi, stock, sizes, colors
          FROM public.vastrylo_products
         WHERE id = ANY($1::uuid[]) AND is_active = true`,
       [productIds]
@@ -141,6 +141,11 @@ exports.handler = async (event) => {
       if (sizeList.length && !sizeList.some((x) => x.size === size)) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'Please choose a valid size.' }) };
       }
+      const colorList = Array.isArray(dbProd?.colors) ? dbProd.colors : [];
+      const color = colorList.length ? String(item.color || '').trim() : '';
+      if (colorList.length && !colorList.some((c) => c.name === color)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Please choose a valid colour.' }) };
+      }
       const available = sizeList.length
         ? Number((sizeList.find((x) => x.size === size) || {}).stock || 0)
         : Number(dbProd?.stock || 0);
@@ -159,6 +164,7 @@ exports.handler = async (event) => {
         product_id: dbProd.id,
         product_name: dbProd.name,
         size,
+        color,
         quantity: qty,
         unit_price: unitTotal,
         unit_advance_upi: adv,
