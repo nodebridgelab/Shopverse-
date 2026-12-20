@@ -386,7 +386,7 @@ SIZE_GUIDE_BODY = """    <p class="lead">Use this guide to pick the right size b
       <tr><td>8 to 9 years</td><td>128 to 134</td></tr>
       <tr><td>10 to 11 years</td><td>140 to 146</td></tr>
     </table>
-    <div class="card"><p><span class="todo">Owner to confirm before launch: replace these charts with the measurements of your actual products.</span></p>
+    <div class="card"><p></p>
     <p>Fabrics can stretch or shrink slightly, so a small difference is normal. For help choosing, write to <a href="contact.html">our support team</a>.</p></div>"""
 
 SIZE_GUIDE = page(
@@ -418,7 +418,7 @@ FAQ_ITEMS = [
     ("How do I choose the right size?",
      "Use the <a href=\"size-guide.html\">size guide</a>. If you are between sizes, write to us and we will help you choose."),
     ("How do I contact you?",
-     "Email <a href=\"mailto:support@vastrylo.in\">support@vastrylo.in</a> or visit our <a href=\"contact.html\">Contact page</a>."),
+     "Email <a href=\"mailto:nodebridgelabs@gmail.com\" aria-label='Email Vastrylo' title='Email Vastrylo'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></svg></a> or visit our <a href=\"contact.html\">Contact page</a>."),
 ]
 FAQ_BODY = "    <p class=\"lead\">Quick answers about ordering, payment, delivery and returns. Can't find what you need? "\
            "<a href=\"contact.html\">Contact us</a>.</p>\n" + "\n".join(
@@ -457,8 +457,8 @@ COOKIES_BODY = """    <p class="lead">This page explains which cookies and simil
     </ul>
     <h2>Changes to this policy</h2>
     <p>We may update this policy when our services or the law change. The latest version is always on this page.</p>
-    <div class="card"><p>Questions about cookies? Email <a href="mailto:support@vastrylo.in">support@vastrylo.in</a> or see our <a href="privacy.html">Privacy Policy</a>.</p>
-    <p class="meta">Last updated: <span class="todo">DD/MM/YYYY, to fill before launch</span></p></div>"""
+    <div class="card"><p>Questions about cookies? Email <a href="mailto:nodebridgelabs@gmail.com">nodebridgelabs@gmail.com</a> or see our <a href="privacy.html">Privacy Policy</a>.</p>
+    <p class="meta">Last updated: <span class="todo">20 December 2026</span></p></div>"""
 COOKIES = page(
     "Cookies Policy | Vastrylo",
     "Which cookies Vastrylo uses, why we use them, and how to accept, reject or change your choice.",
@@ -518,13 +518,13 @@ TERMS_SECTIONS = [
      "We may update these terms from time to time. The updated version will be posted on this page with a new date. "
      "Continuing to use the website after a change means you accept the new terms."),
     ("14. Governing law and disputes",
-     "These terms are governed by the laws of India. Courts at <span class=\"todo\">[city, to fill before launch]</span> "
+     "These terms are governed by the laws of India. Courts at <span class=\"todo\">Delhi</span> "
      "will have jurisdiction, subject to any rights you have under consumer protection law."),
     ("15. Contact",
-     "For questions about these terms, email <a href=\"mailto:support@vastrylo.in\">support@vastrylo.in</a> or visit our "
+     "For questions about these terms, email <a href=\"mailto:nodebridgelabs@gmail.com\" aria-label='Email Vastrylo' title='Email Vastrylo'><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></svg></a> or visit our "
      "<a href=\"contact.html\">Contact page</a>."),
 ]
-TERMS_BODY = """    <p class="meta">Last updated: <span class="todo">DD/MM/YYYY, to fill before launch</span></p>
+TERMS_BODY = """    <p class="meta">Last updated: <span class="todo">20 December 2026</span></p>
     <p class="lead">Please read these Terms &amp; Conditions before you use Vastrylo. They explain how the website works, how orders and payments are handled, and what you can expect from us.</p>
 """ + "\n".join(
     f"    <h2>{t}</h2>\n    <p>{b}</p>" for t, b in TERMS_SECTIONS)

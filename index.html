@@ -18,7 +18,7 @@
   <meta property="og:description" content="Fashion for Men, Women and Kids across India. Quality fabrics, comfortable fits and honest prices." />
   <meta property="og:url" content="https://vastrylo.netlify.app/" />
   <meta property="og:image" content="https://vastrylo.netlify.app/logo.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Vastrylo","url":"https://vastrylo.netlify.app/","logo":"https://vastrylo.netlify.app/logo.png","email":"support@vastrylo.in"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Vastrylo","url":"https://vastrylo.netlify.app/","logo":"https://vastrylo.netlify.app/logo.png","email":"nodebridgelabs@gmail.com"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -524,10 +524,6 @@
               <div style="font-size:0.88rem; margin-bottom:6px;">
                 Scan QR or pay <strong id="chkAdvanceLabel" style="color:#fff; font-size:1.05rem;">₹0</strong> to:
               </div>
-              <div style="background:var(--bg); padding:8px 10px; border-radius:8px; font-family:monospace; font-size:0.88rem; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span id="upiIdDisplay"></span>
-                <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:0.75rem;" onclick="copyUpiId(this)">Copy</button>
-              </div>
               <a id="upiDeepLink" href="#" class="btn btn-primary" style="width:100%; padding:8px; font-size:0.84rem; margin-bottom:10px;">
                 Open UPI App (GPay / PhonePe / Paytm)
               </a>
@@ -703,8 +699,8 @@
     };
 
     const cfg = window.SHOPVERSE_CONFIG || {};
-    const UPI_ID = cfg.UPI_ID || 'yourname@upi';
-    const UPI_NAME = cfg.UPI_NAME || 'Vastrylo';
+    const UPI_ID = cfg.UPI_ID || '';
+    const UPI_NAME = cfg.UPI_NAME || '';
     const TURNSTILE_SITE_KEY = cfg.TURNSTILE_SITE_KEY || '';
 
     const isLiveBackend = Boolean(
@@ -791,6 +787,7 @@
 
     async function initApp() {
       const banner = document.getElementById('modeBanner');
+      if (banner) banner.style.display = 'none';
       if (isLiveBackend) {
         banner.className = 'mode-banner live';
         banner.textContent = 'Live Mode: Neon database and serverless partial-COD active.';
@@ -812,7 +809,10 @@
 
     function renderShops() {
       const track = document.getElementById('shopsTrack');
-      const list = shops.length ? shops : DEMO_SHOPS;
+      const list = shops;
+      const strip = track.parentElement;
+      if (strip) strip.style.display = list.length ? '' : 'none';
+      if (!list.length) { track.innerHTML = ''; return; }
       const doubled = [...list, ...list, ...list];
       track.innerHTML = doubled.map(s => `
         <div class="shop-chip">
@@ -1192,7 +1192,6 @@
         utrInput.required = true;
         document.getElementById('chkAdvanceLabel').textContent = '₹' + totalAdv.toLocaleString('en-IN');
         document.getElementById('chkCodLabel').textContent = '₹' + totalCod.toLocaleString('en-IN');
-        document.getElementById('upiIdDisplay').textContent = UPI_ID;
 
         const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${totalAdv}&cu=INR&tn=${encodeURIComponent('Vastrylo Order Booking')}`;
         document.getElementById('upiDeepLink').href = upiUrl;
