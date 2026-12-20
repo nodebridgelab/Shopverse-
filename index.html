@@ -639,7 +639,7 @@
             <input type="text" id="newProdDesc" placeholder="Short product description for customers" required style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <input type="number" id="newProdStock" placeholder="Stock (for products without sizes)" min="0" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <input type="text" id="newProdSizes" placeholder="Sizes and stock, e.g. S:5, M:10, L:0 (leave empty if no sizes)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
-            <textarea id="newProdSizeChart" rows="4" placeholder="Size chart (optional). First line = headers. Example:&#10;Size | Chest | Length&#10;S | 38 | 27&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillTrouserChart('newProdSizeChart')">Use trouser size chart (inches)</button>
+            <textarea id="newProdSizeChart" rows="4" placeholder="Size chart (optional). First line = headers. Example:&#10;Size | Chest | Length&#10;S | 38 | 27&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillTrouserChart('newProdSizeChart')">Use trouser size chart (inches)</button><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillShirtChart('newProdSizeChart')">Use shirt size chart (inches)</button>
             <label style="grid-column:1/-1; color:#cbd5e1; font-size:0.85rem;">Product photos (at least 3: front, back, side, detail). You can select more.
               <input type="file" id="newProdFiles" accept="image/jpeg,image/png,image/webp" multiple style="display:block; margin-top:6px; color:#cbd5e1;" />
             </label>
@@ -672,7 +672,7 @@
             <input type="url" id="editSupplierUrl" placeholder="Supplier link (private, admin only)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid rgba(245,158,11,0.4); color:#fde68a;" />
             <input type="text" id="editDesc" placeholder="Short description for customers" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <input type="text" id="editSizes" placeholder="Sizes and stock, e.g. M:10, L:5, XL:0 (leave empty if no sizes)" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
-            <textarea id="editSizeChart" rows="5" placeholder="Size chart. First line = headers, then one row per size. Example:&#10;Size | Chest | Length&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillTrouserChart('editSizeChart')">Use trouser size chart (inches)</button>
+            <textarea id="editSizeChart" rows="5" placeholder="Size chart. First line = headers, then one row per size. Example:&#10;Size | Chest | Length&#10;M | 40 | 28" style="grid-column:1/-1; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff; font:inherit;"></textarea><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillTrouserChart('editSizeChart')">Use trouser size chart (inches)</button><button type="button" class="btn btn-ghost" style="grid-column:1/-1; padding:6px 10px; font-size:0.78rem; justify-self:start;" onclick="fillShirtChart('editSizeChart')">Use shirt size chart (inches)</button>
             <div style="grid-column:1/-1;">
               <div style="font-size:0.85rem; color:#cbd5e1; margin-bottom:6px;">Colours (optional). Each colour needs its own photo. Stock is shared across colours.</div>
               <div id="editColors" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -1832,6 +1832,19 @@
         '32 | 32.0 | 27.5 | 39.0',
         '34 | 34.0 | 27.5 | 39.5',
         '36 | 36.0 | 27.0 | 39.5'
+      ].join('\n');
+    }
+
+    function fillShirtChart(textareaId) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      if (ta.value.trim() && !confirm('Replace the current size chart with the shirt chart?')) return;
+      ta.value = [
+        'Size | Chest/Bust | Brand Size | Shoulder | Sleeve Length',
+        'M | 40 | M | 17.5 | 17.5',
+        'L | 42 | L | 18.5 | 18.5',
+        'XL | 44 | XL | 19 | 19',
+        'XXL | 46 | XXL | 19.5 | 19.5'
       ].join('\n');
     }
 
