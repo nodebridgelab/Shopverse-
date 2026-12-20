@@ -1597,7 +1597,7 @@
               <div style="text-align:right; font-size:0.84rem;">
                 <div>UPI Profit: <strong style="color:#a5b4fc;">₹${Number(o.advance_upi_amount || 0)}</strong></div>
                 <div>COD to Book: <strong style="color:var(--accent);">₹${Number(o.cod_remaining_amount || o.total_amount)}</strong></div>
-                ${o.upi_utr ? `<div style="color:#fde68a; font-family:monospace; margin-top:3px;">UTR: ${SecurityGuard.escapeHTML(o.upi_utr)}</div>` : ''}
+                ${o.upi_utr ? `<div style="color:#78350f; font-weight:700; font-family:monospace; margin-top:3px;">UTR: ${SecurityGuard.escapeHTML(o.upi_utr)}</div>` : ''}
               </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">${itemsHtml}</div>
