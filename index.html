@@ -348,7 +348,14 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
-  </style>
+  
+    .adm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; max-width: 100%; box-sizing: border-box; }
+    .adm-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .adm-grid input, .adm-grid select, .adm-grid textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+    @media (max-width: 560px) {
+      .adm-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    }
+</style>
 </head>
 <body>
   <div id="scrollProgress"></div>
@@ -622,7 +629,7 @@
         </div>
 
         <div id="tab-products" class="admin-tab" style="display:none;">
-          <form onsubmit="addProduct(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
+          <form class="adm-grid" onsubmit="addProduct(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
             <input type="text" id="newProdName" placeholder="Product Name" required style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <select id="newProdCat" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;">
               <option value="Men">Men</option>
@@ -649,7 +656,7 @@
           </form>
           <div id="adminProductsList" class="admin-list"></div>
 
-          <form id="editProductBox" onsubmit="saveEditProduct(event)" style="display:none; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
+          <form id="editProductBox" class="adm-grid" onsubmit="saveEditProduct(event)" style="display:none; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
             <div style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:center;">
               <strong style="color:#fff;">Edit product</strong>
               <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:0.78rem;" onclick="closeEditProduct()">Close</button>
