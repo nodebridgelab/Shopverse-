@@ -411,6 +411,9 @@
           <button class="pill" onclick="setCategory('Men', this)">Men</button>
           <button class="pill" onclick="setCategory('Women', this)">Women</button>
           <button class="pill" onclick="setCategory('Kids', this)">Kids</button>
+          <button class="pill" onclick="setCategory('Electronics', this)">Electronics</button>
+          <button class="pill" onclick="setCategory('Toys', this)">Toys</button>
+          <button class="pill" onclick="setCategory('Jackets & Blazers', this)">Jackets &amp; Blazers</button>
         </div>
       </div>
 
@@ -448,6 +451,9 @@
         <a href="men.html">Men</a>
         <a href="women.html">Women</a>
         <a href="kids.html">Kids</a>
+        <a href="electronics.html">Electronics</a>
+        <a href="toys.html">Toys</a>
+        <a href="jackets-blazers.html">Jackets &amp; Blazers</a>
         <a href="size-guide.html">Size Guide</a>
         <a href="faq.html">FAQ</a>
         <a href="about.html">About Us</a>
@@ -635,6 +641,9 @@
               <option value="Men">Men</option>
               <option value="Women">Women</option>
               <option value="Kids">Kids</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Toys">Toys</option>
+              <option value="Jackets & Blazers">Jackets &amp; Blazers</option>
             </select>
             <input type="number" id="newProdMrp" placeholder="Market MRP (e.g. 1999)" min="1" required style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
             <input type="number" id="newProdCost" placeholder="COD Amount / Cost (e.g. 800)" min="1" required oninput="updateLiveTotalPreview()" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;" />
@@ -666,6 +675,9 @@
               <option value="Men">Men</option>
               <option value="Women">Women</option>
               <option value="Kids">Kids</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Toys">Toys</option>
+              <option value="Jackets & Blazers">Jackets &amp; Blazers</option>
             </select>
             <select id="editActive" style="padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:#fff;">
               <option value="true">Live on store</option>
@@ -890,7 +902,7 @@
       if (urlCategoryApplied) return;
       urlCategoryApplied = true;
       const c = new URLSearchParams(window.location.search).get('cat');
-      const index = { Men: 1, Women: 2, Kids: 3 }[c];
+      const index = { Men: 1, Women: 2, Kids: 3, 'Electronics': 4, 'Toys': 5, 'Jackets & Blazers': 6 }[c];
       if (!index) return;
       activeCategory = c;
       document.querySelectorAll('#categoryPills .pill').forEach((p, i) => p.classList.toggle('active', i === index));
@@ -1677,7 +1689,7 @@
       const advanceUpi = parseInt(document.getElementById('newProdProfit').value, 10);
       const secretUrl = document.getElementById('newProdSecretUrl').value.trim();
       const category = document.getElementById('newProdCat').value;
-      if (!['Men', 'Women', 'Kids'].includes(category)) return showToast('Please choose Men, Women or Kids');
+      if (!['Men', 'Women', 'Kids', 'Electronics', 'Toys', 'Jackets & Blazers'].includes(category)) return showToast('Please choose a valid category');
 
       const files = Array.from(document.getElementById('newProdFiles').files || []);
       const links = document.getElementById('newProdImageLinks').value.split('\n').map(s => s.trim()).filter(Boolean);

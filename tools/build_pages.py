@@ -29,7 +29,11 @@ PUBLIC_PAGES = [
     ("men.html", "Men"),
     ("women.html", "Women"),
     ("kids.html", "Kids"),
+    ("electronics.html", "Electronics"),
+    ("toys.html", "Toys"),
+    ("jackets-blazers.html", "Jackets & Blazers"),
     ("size-guide.html", ""),
+    ("care-guide.html", ""),
     ("faq.html", ""),
     ("about.html", ""),
     ("contact.html", ""),
@@ -113,6 +117,7 @@ FOOTER = """<footer><div class="wrap">
     <div>&copy; 2026 Vastrylo. All rights reserved.</div>
     <nav class="footer-links" aria-label="Footer">
       <a href="men.html">Men</a><a href="women.html">Women</a><a href="kids.html">Kids</a>
+      <a href="electronics.html">Electronics</a><a href="toys.html">Toys</a><a href="jackets-blazers.html">Jackets &amp; Blazers</a>
       <a href="size-guide.html">Size Guide</a><a href="faq.html">FAQ</a>
       <a href="about.html">About Us</a><a href="contact.html">Contact Us</a>
       <a href="shipping.html">Shipping Policy</a><a href="returns.html">Return &amp; Refund Policy</a>
@@ -128,6 +133,9 @@ INDEX_FOOTER = """<footer>
         <a href="men.html">Men</a>
         <a href="women.html">Women</a>
         <a href="kids.html">Kids</a>
+        <a href="electronics.html">Electronics</a>
+        <a href="toys.html">Toys</a>
+        <a href="jackets-blazers.html">Jackets &amp; Blazers</a>
         <a href="size-guide.html">Size Guide</a>
         <a href="faq.html">FAQ</a>
         <a href="about.html">About Us</a>
@@ -298,17 +306,20 @@ def page(title, desc, path, h1, body, extra_css=""):
 
 
 # ---------------------------------------------------------------- new pages
-def category_page(cat, title, desc, h1, intro, items):
-    lis = "".join(f"<li>{i}</li>" for i in items)
+def category_page(cat, title, desc, h1, intro, items=None):
+    url_cat = cat.replace("&", "%26").replace(" ", "%20")
+    list_html = ""
+    if items:
+        lis = "".join(f"<li>{i}</li>" for i in items)
+        list_html = f"    <h2>What you will find</h2>\n    <ul>{lis}</ul>\n"
     body = f"""    <p class="lead">{intro}</p>
-    <h2>What you will find</h2>
-    <ul>{lis}</ul>
-    <div class="actions">
-      <a class="btn" href="index.html?cat={cat}#catalog">Shop {cat}'s styles</a>
+{list_html}    <div class="actions">
+      <a class="btn" href="index.html?cat={url_cat}#catalog">Browse {cat}</a>
       <a class="btn ghost" href="size-guide.html">Size guide</a>
     </div>
     <div class="card"><p>Delivery and returns: see our <a href="shipping.html">Shipping Policy</a> and <a href="returns.html">Return &amp; Refund Policy</a>.</p></div>"""
-    return page(title, desc, cat.lower() + ".html", h1, body)
+    slug = cat.lower().replace(" & ", "-").replace(" ", "-")
+    return page(title, desc, slug + ".html", h1, body)
 
 
 MEN = category_page(
@@ -353,6 +364,33 @@ KIDS = category_page(
     ],
 )
 
+ELECTRONICS = category_page(
+    "Electronics",
+    "Electronics Accessories Online India | Vastrylo",
+    "Browse electronic accessories at Vastrylo. Products are listed as they become available, with Cash on Delivery across India.",
+    "Electronics",
+    "Everyday electronic accessories for your phone and audio. Products are added here as they become available, "
+    "each with its own photos, price and description.",
+)
+
+TOYS = category_page(
+    "Toys",
+    "Toys for Kids Online India | Vastrylo",
+    "Browse toys for kids at Vastrylo. Products are listed as they become available, with Cash on Delivery across India.",
+    "Toys",
+    "Toys for play at home. Products are added here as they become available, each with its own photos, price "
+    "and description.",
+)
+
+JACKETS_BLAZERS = category_page(
+    "Jackets & Blazers",
+    "Jackets & Blazers Online India | Men, Women & Kids | Vastrylo",
+    "Browse jackets and blazers for men, women and kids at Vastrylo. Products are listed as they become available, with Cash on Delivery across India.",
+    "Jackets & Blazers",
+    "Jackets and blazers for cooler weather and occasions. Products are added here as they become available, "
+    "each with its own photos, sizes and size chart.",
+)
+
 SIZE_GUIDE_BODY = """    <p class="lead">Use this guide to pick the right size before you order. Measure a piece of clothing you already wear that fits well, and compare it with the chart below.</p>
     <h2>How to measure</h2>
     <ul>
@@ -360,22 +398,23 @@ SIZE_GUIDE_BODY = """    <p class="lead">Use this guide to pick the right size b
       <li><strong>Waist:</strong> measure around the natural waist, just above the belly button.</li>
       <li><strong>Kids:</strong> go by age and height. If your child is between two sizes, choose the bigger one.</li>
     </ul>
-    <h2>Men (inches)</h2>
+    <h2>Shirts (inches)</h2>
+    <p>Chart for our men's casual shirts. Each product page shows its own chart, and that chart applies to the product.</p>
     <table>
-      <tr><th>Size</th><th>Chest</th><th>Waist</th></tr>
-      <tr><td>S</td><td>36 to 38</td><td>30 to 32</td></tr>
-      <tr><td>M</td><td>38 to 40</td><td>32 to 34</td></tr>
-      <tr><td>L</td><td>40 to 42</td><td>34 to 36</td></tr>
-      <tr><td>XL</td><td>42 to 44</td><td>36 to 38</td></tr>
-      <tr><td>XXL</td><td>44 to 46</td><td>38 to 40</td></tr>
+      <tr><th>Size</th><th>Chest/Bust</th><th>Brand Size</th><th>Shoulder</th><th>Sleeve Length</th></tr>
+      <tr><td>M</td><td>40</td><td>M</td><td>17.5</td><td>17.5</td></tr>
+      <tr><td>L</td><td>42</td><td>L</td><td>18.5</td><td>18.5</td></tr>
+      <tr><td>XL</td><td>44</td><td>XL</td><td>19</td><td>19</td></tr>
+      <tr><td>XXL</td><td>46</td><td>XXL</td><td>19.5</td><td>19.5</td></tr>
     </table>
-    <h2>Women (inches)</h2>
+    <h2>Trousers (inches)</h2>
+    <p>Chart for our trousers. Waist and inseam are the two measurements to check first.</p>
     <table>
-      <tr><th>Size</th><th>Bust</th><th>Waist</th></tr>
-      <tr><td>S</td><td>32 to 34</td><td>26 to 28</td></tr>
-      <tr><td>M</td><td>34 to 36</td><td>28 to 30</td></tr>
-      <tr><td>L</td><td>36 to 38</td><td>30 to 32</td></tr>
-      <tr><td>XL</td><td>38 to 40</td><td>32 to 34</td></tr>
+      <tr><th>Size</th><th>To Fit Waist</th><th>Inseam Length</th><th>Outseam Length</th></tr>
+      <tr><td>30</td><td>30.0</td><td>28.0</td><td>39.0</td></tr>
+      <tr><td>32</td><td>32.0</td><td>27.5</td><td>39.0</td></tr>
+      <tr><td>34</td><td>34.0</td><td>27.5</td><td>39.5</td></tr>
+      <tr><td>36</td><td>36.0</td><td>27.0</td><td>39.5</td></tr>
     </table>
     <h2>Kids (by age)</h2>
     <table>
@@ -388,6 +427,38 @@ SIZE_GUIDE_BODY = """    <p class="lead">Use this guide to pick the right size b
     </table>
     <div class="card"><p></p>
     <p>Fabrics can stretch or shrink slightly, so a small difference is normal. For help choosing, write to <a href="contact.html">our support team</a>.</p></div>"""
+
+CARE_BODY = """    <p class="lead">Simple steps to keep your clothes looking good for longer. Always follow the care label sewn inside the garment first; it overrides this general guide.</p>
+    <h2>Before the first wash</h2>
+    <ul>
+      <li>Check the care label for the wash temperature and drying method.</li>
+      <li>Wash new, brightly coloured pieces separately for the first time, because some dye can run.</li>
+    </ul>
+    <h2>Washing</h2>
+    <ul>
+      <li>Use cold or lukewarm water and a mild detergent.</li>
+      <li>Wash printed and embroidered pieces inside out, on a gentle cycle, or by hand.</li>
+      <li>Do not use bleach on coloured or printed clothes.</li>
+    </ul>
+    <h2>Drying</h2>
+    <ul>
+      <li>Dry in the shade, away from direct sunlight, so prints do not fade.</li>
+      <li>Avoid high-heat tumble drying. Shape clothes while they are still damp.</li>
+    </ul>
+    <h2>Ironing and storage</h2>
+    <ul>
+      <li>Iron on a low heat setting. For embroidery and chikankari, iron on the reverse side.</li>
+      <li>Store clothes dry and folded. Keep them away from direct sunlight and damp places.</li>
+    </ul>
+    <div class="card"><p>Questions about a product? See our <a href="size-guide.html">Size Guide</a> or <a href="contact.html">contact us</a>.</p></div>"""
+
+CARE = page(
+    "Clothing Care Guide: Washing, Drying & Ironing | Vastrylo",
+    "How to wash, dry, iron and store your clothes so prints, embroidery and fabrics last longer.",
+    "care-guide.html",
+    "Clothing care guide",
+    CARE_BODY,
+)
 
 SIZE_GUIDE = page(
     "Size Guide: Men, Women & Kids | Vastrylo",
@@ -538,7 +609,8 @@ TERMS = page(
 
 NEW_PAGES = {
     "men.html": MEN, "women.html": WOMEN, "kids.html": KIDS,
-    "size-guide.html": SIZE_GUIDE, "faq.html": FAQ,
+    "electronics.html": ELECTRONICS, "toys.html": TOYS, "jackets-blazers.html": JACKETS_BLAZERS,
+    "size-guide.html": SIZE_GUIDE, "care-guide.html": CARE, "faq.html": FAQ,
     "cookies.html": COOKIES, "terms.html": TERMS,
 }
 
